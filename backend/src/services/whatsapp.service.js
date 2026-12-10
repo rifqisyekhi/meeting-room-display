@@ -42,17 +42,26 @@ function extractMeetingId(text) {
  */
 function formatNotificationMessage(meeting) {
   const idStr = meeting.id ? String(meeting.id) : Date.now().toString();
+
+  /* Baris yang tidak punya isi dibuang, bukan ditulis "-". Permohonan
+     dari Google Form tidak menanyakan jumlah peserta maupun keterangan,
+     dan baris kosong berisi "-" hanya memanjangkan pesan yang harus
+     dibaca atasan di layar ponsel. */
+  const baris = [
+    `📌 *Agenda:* ${meeting.title || meeting.agenda || "Rapat Koordinasi"}`,
+    `🏢 *Ruang:* ${meeting.room || "Ruang Rapat"}`,
+    `👤 *Pemesan / Bagian:* ${meeting.requester || meeting.bagian || "-"}`,
+    `📅 *Tanggal:* ${meeting.date || "-"}`,
+    `⏰ *Waktu:* ${meeting.start || "-"} s.d ${meeting.end || "-"} WIB`,
+  ];
+  if (meeting.participants) baris.push(`👥 *Jumlah Peserta:* ${meeting.participants} Orang`);
+  if (meeting.desc) baris.push(`📝 *Keterangan:* ${meeting.desc}`);
+
   return (
 `🔔 *PERMOHONAN PINJAM RUANG RAPAT*
 ID Booking: #MR-${idStr}
 
-📌 *Agenda:* ${meeting.title || meeting.agenda || "Rapat Koordinasi"}
-🏢 *Ruang:* ${meeting.room || "Ruang Rapat"}
-👤 *Pemesan / Bagian:* ${meeting.requester || meeting.bagian || "-"}
-📅 *Tanggal:* ${meeting.date || "-"}
-⏰ *Waktu:* ${meeting.start || "-"} s.d ${meeting.end || "-"} WIB
-👥 *Jumlah Peserta:* ${meeting.participants || "-"} Orang
-📝 *Keterangan:* ${meeting.desc || "-"}
+${baris.join("\n")}
 
 --------------------------------------
 *PILIHAN PERSETUJUAN:*

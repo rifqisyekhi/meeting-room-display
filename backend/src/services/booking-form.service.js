@@ -136,6 +136,10 @@ async function pantauSekali() {
         ...meeting,
         id: meeting.googleId,
         status: "Menunggu Approval",
+        /* Form tidak menanyakan jumlah peserta. Yang tidak ditanyakan
+           tidak disodorkan sebagai fakta kepada atasan yang sedang
+           memutuskan — barisnya dibuang, bukan diisi angka bawaan. */
+        participants: meeting.pesertaTertulis ? meeting.participants : null,
       })
       .catch((err) =>
         console.warn(`[booking-form] gagal mengabari atasan untuk ${meeting.googleId}:`, err.message)

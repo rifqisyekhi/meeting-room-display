@@ -369,6 +369,28 @@ function parseDescription(description = "") {
   return fields;
 }
 
+/* Deskripsi event kalender kita sendiri berbentuk daftar "Label: nilai"
+   yang sudah terurai menjadi fields. Mengembalikannya apa adanya sebagai
+   keterangan berarti menampilkan ulang seluruh isi yang barusan dirinci
+   — itu yang membuat pesan permohonan di WhatsApp jadi berlipat panjang.
+   Jadi: pakai Keterangan kalau ada, dan kembalikan kosong kalau seluruh
+   deskripsi memang cuma blok terstruktur itu. Deskripsi yang ditulis
+   orang secara bebas tetap diteruskan utuh. */
+function keteranganBersih(fields, description = "") {
+  if (fields.keterangan || fields.catatan) return fields.keterangan || fields.catatan;
+
+  const baris = String(description || "")
+    .split(/\r?\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  if (baris.length === 0) return "";
+
+  const semuaTerstruktur = baris.every((b) =>
+    /^(Ruang|Agenda|Bagian|Pemesan|Booked By|Username|User|Nama|Peserta|Jumlah Peserta|Kontak|No HP|Keterangan|Catatan|Status|Disetujui Oleh|Sumber)\s*:/i.test(b)
+  );
+  return semuaTerstruktur ? "" : String(description);
+}
+
 function getMeetingStatus(startDate, endDate, now = new Date()) {
   if (now >= startDate && now <= endDate) {
     return "Berjalan";
@@ -667,8 +689,9 @@ async function getGoogleCalendarEvents() {
       const rawSummary = item.summary || "Rapat Koordinasi";
       const cleanSummary = rawSummary.replace(/\s*\([^)]+\)\s*$/, "").trim();
       const title = fields.agenda || cleanSummary || "Rapat Koordinasi";
-      const participants = parseInt(fields.peserta || fields.jumlah_peserta) || (item.attendees?.length ? item.attendees.length : 10);
-      const desc = fields.keterangan || fields.catatan || item.description || "";
+      const pesertaTertulis = parseInt(fields.peserta || fields.jumlah_peserta);
+      const participants = pesertaTertulis || (item.attendees?.length ? item.attendees.length : 10);
+      const desc = keteranganBersih(fields, item.description);
       let status = fields.status || getMeetingStatus(startDate, endDate, now);
       // Rapat otomatis selesai jika waktu rapat telah berakhir
       if (now >= endDate && status !== "Dibatalkan" && status !== "Menunggu Approval") {
@@ -688,6 +711,11 @@ async function getGoogleCalendarEvents() {
         end: formatTimeHHMM(endDate),
         status,
         participants,
+        /* Pembeda antara jumlah peserta yang benar-benar diisi pemesan
+           dan angka bawaan. Permohonan dari Google Form tidak menanyakan
+           jumlah peserta, dan menyodorkan angka karangan kepada atasan
+           yang sedang menyetujui jadwal lebih buruk daripada diam. */
+        pesertaTertulis: Boolean(pesertaTertulis),
         desc,
         approvedBy: fields.disetujui_oleh || fields.approved_by || "",
       });
