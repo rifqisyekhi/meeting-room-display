@@ -1,21 +1,29 @@
-import { useEffect } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import DisplayPage from "./pages/DisplayPage";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import BookingPage from "./pages/BookingPage";
 import BookingHistoryPage from "./pages/BookingHistoryPage";
 import MeetingPassPage from "./pages/MeetingPassPage";
-import NotulenAiPage from "./pages/NotulenAiPage";
 import UserDashboardPage from "./pages/UserDashboardPage";
+import NotulenAiPage from "./pages/NotulenAiPage";
+import {
+  bacaPenggunaAktif,
+  hapusSesiBooking,
+  isAdminOrPimpinanUser,
+} from "./utils/sesi";
 
 const ProtectedRoute = ({ children }) => {
+  const location = useLocation();
+  const [, setAuthTick] = useState(0);
+
+  useEffect(() => {
+    const onStorageChange = () => setAuthTick((n) => n + 1);
+    window.addEventListener("storage", onStorageChange);
+    return () => window.removeEventListener("storage", onStorageChange);
+  }, []);
+
   const isBookingAuth =
     sessionStorage.getItem("booking_isAuthenticated") === "true" ||
     localStorage.getItem("booking_isAuthenticated") === "true";
@@ -26,9 +34,9 @@ const ProtectedRoute = ({ children }) => {
     localStorage.getItem("isAuthenticated") === "true";
 
   const isAuthenticated = isBookingAuth || isDashboardAuth;
-  const location = useLocation();
+  const currentUser = bacaPenggunaAktif();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !currentUser) {
     return (
       <Navigate
         to="/login?portal=booking"
@@ -38,20 +46,23 @@ const ProtectedRoute = ({ children }) => {
     );
   }
 
+  /* Halaman booking hanya untuk User biasa; Admin dan Approval/Pimpinan
+     dilempar ke dashboard. Batasannya diikat ke jalur booking, bukan ke
+     seluruh ProtectedRoute: halaman Notulen AI yang dibuka lewat scan QR
+     memakai penjaga yang sama, dan admin justru pengguna utamanya. Tanpa
+     ikatan ini, admin yang memindai QR mendarat di dashboard. */
+  if (location.pathname.startsWith("/booking") && isAdminOrPimpinanUser(currentUser)) {
+    hapusSesiBooking();
+    return <Navigate to="/dashboard" replace />;
+  }
+
   try {
-    if (
-      !sessionStorage.getItem("booking_currentUser") &&
-      !localStorage.getItem("booking_currentUser")
-    ) {
-      const fallbackUser =
-        sessionStorage.getItem("dashboard_currentUser") ||
-        localStorage.getItem("dashboard_currentUser") ||
-        sessionStorage.getItem("currentUser") ||
-        localStorage.getItem("currentUser");
-      if (fallbackUser) {
-        sessionStorage.setItem("booking_currentUser", fallbackUser);
-        sessionStorage.setItem("booking_isAuthenticated", "true");
-      }
+    const serialized = JSON.stringify(currentUser);
+    if (!sessionStorage.getItem("booking_currentUser")) {
+      sessionStorage.setItem("booking_currentUser", serialized);
+    }
+    if (sessionStorage.getItem("booking_isAuthenticated") !== "true") {
+      sessionStorage.setItem("booking_isAuthenticated", "true");
     }
   } catch {
     // Storage may be unavailable in private or restricted browser contexts.
@@ -73,47 +84,11 @@ const DashboardRoute = ({ children }) => {
     sessionStorage.getItem("booking_isAuthenticated") === "true" ||
     localStorage.getItem("booking_isAuthenticated") === "true";
 
-  let currentUser = null;
-  try {
-    const stored =
-      sessionStorage.getItem("dashboard_currentUser") ||
-      localStorage.getItem("dashboard_currentUser") ||
-      sessionStorage.getItem("currentUser") ||
-      localStorage.getItem("currentUser") ||
-      sessionStorage.getItem("booking_currentUser") ||
-      localStorage.getItem("booking_currentUser");
-    if (stored) currentUser = JSON.parse(stored);
-  } catch {
-    // Continue routing from the available authentication state.
-  }
+  const currentUser = bacaPenggunaAktif();
+  const isAdminOrPimpinan = isAdminOrPimpinanUser(currentUser);
 
-  const role = (currentUser?.role || "").trim().toLowerCase();
-  const uname = (currentUser?.username || "").trim().toLowerCase();
-  const isRegularUserRole =
-    !role || role === "user" || role === "staff" || role === "pegawai";
-  const isAdminOrPimpinan =
-    !isRegularUserRole ||
-    role.includes("admin") ||
-    role.includes("pimpinan") ||
-    role.includes("approval") ||
-    uname === "admin" ||
-    uname.includes("approval") ||
-    uname.includes("pimpinan");
-
-  // Jika user adalah User biasa dan sudah login (baik via booking atau dashboard),
-  // langsung tampilkan Dashboard User (UserDashboardPage) tanpa redirect ke login
-  if ((isBookingAuth || isDashboardAuth) && currentUser && !isAdminOrPimpinan) {
-    return <UserDashboardPage />;
-  }
-
-  // Jika user adalah Admin/Pimpinan yang login via booking dan membuka dashboard,
-  // izinkan akses langsung ke Dashboard Admin
-  if (isBookingAuth && currentUser && isAdminOrPimpinan) {
-    return children;
-  }
-
-  // Jika belum login sama sekali
-  if (!isDashboardAuth && !isBookingAuth) {
+  // Jika belum login sama sekali atau identitas pengguna tidak ditemukan
+  if ((!isDashboardAuth && !isBookingAuth) || !currentUser) {
     return (
       <Navigate
         to="/login?portal=dashboard"
@@ -123,9 +98,21 @@ const DashboardRoute = ({ children }) => {
     );
   }
 
-  // Fallback untuk regular user jika belum ter-render
-  if (currentUser && !isAdminOrPimpinan) {
+  // Jika user adalah User biasa, tampilkan Dashboard User (UserDashboardPage)
+  if (!isAdminOrPimpinan) {
     return <UserDashboardPage />;
+  }
+
+  // Admin / Pimpinan wajib punya sesi dashboard yang sah
+  if (!isDashboardAuth) {
+    hapusSesiBooking();
+    return (
+      <Navigate
+        to="/login?portal=dashboard"
+        state={{ from: location, fromPortal: "dashboard" }}
+        replace
+      />
+    );
   }
 
   return children;
@@ -133,38 +120,24 @@ const DashboardRoute = ({ children }) => {
 
 function DialogKeyboardSupport() {
   useEffect(() => {
-    const selector =
-      '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
+    const selector = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
     let activeDialog = null;
     let returnFocus = null;
-    const getFocusable = (dialog) =>
-      [
-        ...dialog.querySelectorAll(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ].filter((element) => element.getClientRects().length > 0);
+    const getFocusable = (dialog) => [...dialog.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )].filter((element) => element.getClientRects().length > 0);
 
     const syncDialog = () => {
-      const nextDialog =
-        [...document.querySelectorAll(selector)].find(
-          (dialog) => dialog.getClientRects().length > 0,
-        ) || null;
+      const nextDialog = [...document.querySelectorAll(selector)].find((dialog) => dialog.getClientRects().length > 0) || null;
       if (nextDialog === activeDialog) return;
-      if (
-        activeDialog &&
-        returnFocus instanceof HTMLElement &&
-        returnFocus.isConnected
-      )
-        returnFocus.focus();
+      if (activeDialog && returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus();
       activeDialog = nextDialog;
       returnFocus = activeDialog ? document.activeElement : null;
       if (activeDialog) {
         const dialogToFocus = activeDialog;
-        if (!dialogToFocus.hasAttribute("tabindex"))
-          dialogToFocus.setAttribute("tabindex", "-1");
+        if (!dialogToFocus.hasAttribute("tabindex")) dialogToFocus.setAttribute("tabindex", "-1");
         requestAnimationFrame(() => {
-          if (dialogToFocus.isConnected)
-            (getFocusable(dialogToFocus)[0] || dialogToFocus).focus();
+          if (dialogToFocus.isConnected) (getFocusable(dialogToFocus)[0] || dialogToFocus).focus();
         });
       }
     };
@@ -172,9 +145,7 @@ function DialogKeyboardSupport() {
     const onKeyDown = (event) => {
       if (!activeDialog?.isConnected) return;
       if (event.key === "Escape") {
-        const closeButton = activeDialog.querySelector(
-          'button[aria-label="Tutup"], button[aria-label="Tutup Modal"], button[title="Tutup"]',
-        );
+        const closeButton = activeDialog.querySelector('button[aria-label="Tutup"], button[aria-label="Tutup Modal"], button[title="Tutup"]');
         closeButton?.click();
         return;
       }
@@ -197,12 +168,7 @@ function DialogKeyboardSupport() {
     };
 
     const observer = new MutationObserver(syncDialog);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class", "aria-modal"],
-    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-modal"] });
     document.addEventListener("keydown", onKeyDown);
     syncDialog();
     return () => {
@@ -235,7 +201,7 @@ export default function App() {
         <Route path="/meeting/:id" element={<MeetingPassPage />} />
         <Route path="/m/:id" element={<MeetingPassPage />} />
 
-        {/* Halaman Khusus Tools Notulen AI via Scan QR / Barcode (Wajib Login Akun) */}
+        {/* Halaman Notulen AI yang dibuka lewat scan QR (wajib login) */}
         <Route
           path="/meeting/:id/notulen"
           element={

@@ -49,7 +49,7 @@
 
   --free: var(--c-green);  /* 8.5 : 1 */
   --busy: #FFD52E; /* fix */   /* 6.3 : 1 */
-  --scheduled: var(--c-sky);   /* 6.0 : 1 di atas sel kosong */
+  --scheduled: var(--c-green); /* 6.0 : 1 di atas sel kosong */
   /* Netral, mengikuti warna teks. Amber lama hanya berjarak 1.35 : 1 dari
      emas --busy, sehingga penanda tenggelam di atas sel yang sedang dipakai. */
   --marker: var(--c-paper);

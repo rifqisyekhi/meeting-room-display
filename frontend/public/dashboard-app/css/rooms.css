@@ -268,11 +268,13 @@
       /* Modal Style for Tambahan Ruangan */
       .custom-room-modal {
         width: min(650px, 94vw);
-        max-height: 90vh;
+        max-height: min(90vh, calc(100dvh - 32px));
+        display: flex;
+        flex-direction: column;
         overflow-y: auto;
         background: #ffffff;
         border-radius: 20px;
-        padding: 32px 36px 36px;
+        padding: 28px 32px 0;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
         font-family: 'Poppins', sans-serif;
         box-sizing: border-box;
@@ -455,7 +457,7 @@
         border: 1.5px solid #e2e8f0;
         border-radius: 14px;
         padding: 12px;
-        max-height: 330px;
+        max-height: 250px;
         overflow-y: auto;
       }
       .crm-facility-row {
@@ -604,6 +606,17 @@
         justify-content: flex-end;
         gap: 12px;
         margin-top: 28px;
+      }
+      .custom-room-modal .crm-actions {
+        position: sticky;
+        bottom: 0;
+        margin: 20px -32px 0;
+        padding: 16px 32px 24px;
+        background: #ffffff;
+        border-top: 1px solid #eef2f6;
+        box-shadow: 0 -6px 16px rgba(12, 45, 94, 0.06);
+        z-index: 30;
+        flex-shrink: 0;
       }
       .crm-btn-cancel {
         background: #eef2f8;
@@ -809,7 +822,7 @@
     max-width: 560px !important;
     max-height: calc(100dvh - 20px) !important;
     max-height: calc(100vh - 20px) !important;
-    padding: 16px 14px 14px !important;
+    padding: 16px 14px 0 !important;
     margin: auto !important;
     box-sizing: border-box !important;
     border-radius: 18px !important;
@@ -865,12 +878,13 @@
     height: 50px !important;
     border-radius: 8px !important;
   }
-  .crm-actions {
+  .crm-actions,
+  .custom-room-modal .crm-actions {
     position: sticky !important;
-    bottom: -14px !important;
+    bottom: 0 !important;
     background: #ffffff !important;
-    padding: 12px 14px 10px !important;
-    margin: 16px -14px -14px !important;
+    padding: 12px 14px 14px !important;
+    margin: 16px -14px 0 !important;
     border-top: 1px solid #eef2f6 !important;
     box-shadow: 0 -4px 12px rgba(12, 45, 94, 0.05) !important;
     display: flex !important;

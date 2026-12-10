@@ -1040,7 +1040,7 @@
     font-size: 18px;
   }
 
-  .mp-detil-table td {
+  .mp-detil-table > tbody > tr > td {
     padding: 8px 4px;
     font-size: 12.5px;
   }
@@ -1111,7 +1111,6 @@
     min-height: 42px;
   }
 }
-
 @media (max-width: 480px) {
   .mp-card {
     padding: 16px 14px;
@@ -1155,11 +1154,16 @@
     font-size: 12.5px;
   }
 
-  .mp-detil-table > tbody > tr > td.mp-field-colon {
+  /* Baris "Keterangan" memakai kelas -top supaya labelnya sejajar atas.
+     Keduanya harus ikut disaring, kalau tidak titik dua dan label baris
+     itu tetap tampil dengan gaya meja di layar yang sudah bertumpuk. */
+  .mp-detil-table > tbody > tr > td.mp-field-colon,
+  .mp-detil-table > tbody > tr > td.mp-field-colon-top {
     display: none !important;
   }
 
-  .mp-detil-table > tbody > tr > td.mp-field-label {
+  .mp-detil-table > tbody > tr > td.mp-field-label,
+  .mp-detil-table > tbody > tr > td.mp-field-label-top {
     width: 100% !important;
     font-size: 10.5px !important;
     font-weight: 700 !important;
@@ -1167,6 +1171,12 @@
     text-transform: uppercase;
     letter-spacing: 0.4px;
     margin-bottom: 4px;
+  }
+
+  /* Jadwal di layar sempit boleh membungkus; nowrap bawaan membuat
+     tabelnya melebar dan harus digeser-geser. */
+  .mp-schedule-table td.nowrap {
+    white-space: normal;
   }
 
   .mp-detil-table > tbody > tr > td.mp-field-value {

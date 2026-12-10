@@ -183,6 +183,17 @@
   --tone: var(--busy);
 }
 
+.room.room--ruangRapatBesar .timeline {
+  --busy: #FFD52E;
+  --scheduled: #9BC264;
+}
+
+.room.room--ruangKonsultasi .timeline {
+  --busy: #FFCD5F;
+  --scheduled: #00BFA6;
+  --past: #3473A7;
+}
+
 .room__head {
   display: flex;
   align-items: center;
