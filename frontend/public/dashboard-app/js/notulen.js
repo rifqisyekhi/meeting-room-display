@@ -52,30 +52,98 @@
   };
 
   const SPEK_WHISPER = {
-    tiny: { cpu: "2 core", gpu: "-", cepat: "±0,1× durasi", rapat6: "±40 menit", catatan: "Akurasi bahasa Indonesia rendah" },
-    base: { cpu: "2 core", gpu: "-", cepat: "±0,1–0,2× durasi", rapat6: "±1 jam", catatan: "Akurasi bahasa Indonesia rendah" },
-    small: { cpu: "4 core", gpu: "Tidak perlu", cepat: "±0,3–0,5× durasi (terukur)", rapat6: "±2–3 jam", catatan: "Cocok untuk server sekarang" },
-    medium: { cpu: "4 core (disarankan 8)", gpu: "Opsional, VRAM ≥ 4 GB", cepat: "±0,8–1,2× durasi*", rapat6: "±5–7 jam*", catatan: "Lebih akurat dari small" },
-    turbo: { cpu: "8 core disarankan", gpu: "Opsional, VRAM ≥ 4 GB", cepat: "±0,5–1× durasi*", rapat6: "±3–6 jam*", catatan: "Pilihan utama setelah server di-upgrade" },
-    "large-v3-turbo": { cpu: "8 core disarankan", gpu: "Opsional, VRAM ≥ 4 GB", cepat: "±0,5–1× durasi*", rapat6: "±3–6 jam*", catatan: "Sama dengan turbo" },
-    "large-v3": { cpu: "16 core", gpu: "Disarankan, VRAM ≥ 6 GB", cepat: "±2–3× durasi di CPU*", rapat6: "≥ 12 jam di CPU*", catatan: "Paling akurat; praktis hanya dengan GPU" },
+    tiny: {
+      cpu: "2 core",
+      gpu: "-",
+      cepat: "±0,1× durasi",
+      rapat6: "±40 menit",
+      catatan: "Akurasi bahasa Indonesia rendah",
+    },
+    base: {
+      cpu: "2 core",
+      gpu: "-",
+      cepat: "±0,1–0,2× durasi",
+      rapat6: "±1 jam",
+      catatan: "Akurasi bahasa Indonesia rendah",
+    },
+    small: {
+      cpu: "4 core",
+      gpu: "Tidak perlu",
+      cepat: "±0,3–0,5× durasi (terukur)",
+      rapat6: "±2–3 jam",
+      catatan: "Cocok untuk server sekarang",
+    },
+    medium: {
+      cpu: "4 core (disarankan 8)",
+      gpu: "Opsional, VRAM ≥ 4 GB",
+      cepat: "±0,8–1,2× durasi*",
+      rapat6: "±5–7 jam*",
+      catatan: "Lebih akurat dari small",
+    },
+    turbo: {
+      cpu: "8 core disarankan",
+      gpu: "Opsional, VRAM ≥ 4 GB",
+      cepat: "±0,5–1× durasi*",
+      rapat6: "±3–6 jam*",
+      catatan: "Pilihan utama setelah server di-upgrade",
+    },
+    "large-v3-turbo": {
+      cpu: "8 core disarankan",
+      gpu: "Opsional, VRAM ≥ 4 GB",
+      cepat: "±0,5–1× durasi*",
+      rapat6: "±3–6 jam*",
+      catatan: "Sama dengan turbo",
+    },
+    "large-v3": {
+      cpu: "16 core",
+      gpu: "Disarankan, VRAM ≥ 6 GB",
+      cepat: "±2–3× durasi di CPU*",
+      rapat6: "≥ 12 jam di CPU*",
+      catatan: "Paling akurat; praktis hanya dengan GPU",
+    },
   };
 
   const SPEK_LLM = {
-    "qwen3:4b": { ram: "≥ 4 GB", cpu: "4 core", gpu: "Opsional, VRAM ≥ 4 GB", cepat: "±2–3 menit per potongan*", catatan: "Cocok untuk server sekarang" },
-    "qwen3:8b": { ram: "≥ 7 GB", cpu: "8 core", gpu: "Opsional, VRAM ≥ 8 GB", cepat: "±2× lebih lambat dari 4b*", catatan: "Untuk server RAM 32 GB" },
-    "qwen3:14b": { ram: "≥ 12 GB", cpu: "16 core", gpu: "Disarankan, VRAM ≥ 12–16 GB", cepat: "Sangat lambat tanpa GPU*", catatan: "Untuk server ber-GPU" },
+    "qwen3:4b": {
+      ram: "≥ 4 GB",
+      cpu: "4 core",
+      gpu: "Opsional, VRAM ≥ 4 GB",
+      cepat: "±2–3 menit per potongan*",
+      catatan: "Cocok untuk server sekarang",
+    },
+    "qwen3:8b": {
+      ram: "≥ 7 GB",
+      cpu: "8 core",
+      gpu: "Opsional, VRAM ≥ 8 GB",
+      cepat: "±2× lebih lambat dari 4b*",
+      catatan: "Untuk server RAM 32 GB",
+    },
+    "qwen3:14b": {
+      ram: "≥ 12 GB",
+      cpu: "16 core",
+      gpu: "Disarankan, VRAM ≥ 12–16 GB",
+      cepat: "Sangat lambat tanpa GPU*",
+      catatan: "Untuk server ber-GPU",
+    },
   };
 
   // Claude berjalan di server Anthropic (cloud); hanya untuk rapat berklasifikasi Biasa.
   const SPEK_CLAUDE = {
-    ram: "Tidak memakai RAM server", cpu: "-", gpu: "-", cepat: "±1–3 menit per rapat*",
-    catatan: "☁ Cloud (Anthropic), berbayar ±Rp3.000–6.000 per jam rapat* · hanya rapat Biasa",
+    ram: "Tidak memakai RAM server",
+    cpu: "-",
+    gpu: "-",
+    cepat: "±1–3 menit per rapat*",
+    catatan:
+      "☁ Cloud (Anthropic), berbayar ±Rp3.000–6.000 per jam rapat* · hanya rapat Biasa",
   };
 
-  function modelCloud(nama) { return /^claude-/i.test(String(nama || "")); }
+  function modelCloud(nama) {
+    return /^claude-/i.test(String(nama || ""));
+  }
 
-  function rapatBiasa() { return nv.data?.minutes?.classification === "BIASA"; }
+  function rapatBiasa() {
+    return nv.data?.minutes?.classification === "BIASA";
+  }
 
   const KETERANGAN_WHISPER = {
     tiny: "sangat cepat, akurasi rendah",
@@ -119,14 +187,23 @@
     edit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>`,
     lock: `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
     clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    qr: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>`,
   };
 
   /* ---------- Utilitas ---------- */
 
   function e(v) {
-    return String(v ?? "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
-    })[c]);
+    return String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[c],
+    );
   }
 
   function beritahu(pesan) {
@@ -139,7 +216,14 @@
      centang: { label, nilai } opsional; nilai diperbarui sesuai kotak centang saat ditutup. */
   const DLG_IKON = { info: "i", peringatan: "!", bahaya: "!", error: "✕" };
 
-  function dialog({ judul = "Informasi", pesan = "", jenis = "info", ok = "Mengerti", batal = "", centang = null } = {}) {
+  function dialog({
+    judul = "Informasi",
+    pesan = "",
+    jenis = "info",
+    ok = "Mengerti",
+    batal = "",
+    centang = null,
+  } = {}) {
     return new Promise((selesai) => {
       document.querySelector(".nv-dlg")?.remove();
       const fokusLama = document.activeElement;
@@ -160,19 +244,28 @@
           </div>
         </div>`;
       const tutup = (v) => {
-        if (centang) centang.nilai = el.querySelector(".nv-dlg-cek input").checked;
+        if (centang)
+          centang.nilai = el.querySelector(".nv-dlg-cek input").checked;
         document.removeEventListener("keydown", onKey, true);
         el.remove();
-        if (fokusLama instanceof HTMLElement && fokusLama.isConnected) fokusLama.focus();
+        if (fokusLama instanceof HTMLElement && fokusLama.isConnected)
+          fokusLama.focus();
         selesai(v);
       };
       const onKey = (ev) => {
-        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); tutup(false); return; }
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          tutup(false);
+          return;
+        }
         if (ev.key !== "Tab") return;
         const tombol = [...el.querySelectorAll("button, input")];
         const i = tombol.indexOf(document.activeElement);
         ev.preventDefault();
-        tombol[(i + (ev.shiftKey ? -1 : 1) + tombol.length) % tombol.length].focus();
+        tombol[
+          (i + (ev.shiftKey ? -1 : 1) + tombol.length) % tombol.length
+        ].focus();
       };
       el.addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-v]");
@@ -186,13 +279,26 @@
   }
 
   const tanya = (pesan, opsi = {}) =>
-    dialog({ judul: "Konfirmasi", jenis: "peringatan", ok: "Lanjutkan", batal: "Batal", ...opsi, pesan });
-  const gagal = (pesan, judul = "Terjadi kesalahan") => dialog({ judul, pesan, jenis: "error", ok: "Tutup" });
-  const info = (pesan, judul = "Informasi") => dialog({ judul, pesan, jenis: "info" });
+    dialog({
+      judul: "Konfirmasi",
+      jenis: "peringatan",
+      ok: "Lanjutkan",
+      batal: "Batal",
+      ...opsi,
+      pesan,
+    });
+  const gagal = (pesan, judul = "Terjadi kesalahan") =>
+    dialog({ judul, pesan, jenis: "error", ok: "Tutup" });
+  const info = (pesan, judul = "Informasi") =>
+    dialog({ judul, pesan, jenis: "info" });
 
   function tanyaTinggalkan() {
-    return tanya("Perubahan notulen belum disimpan dan akan hilang.",
-      { judul: "Tinggalkan tanpa menyimpan?", ok: "Tinggalkan", batal: "Tetap di sini", jenis: "bahaya" });
+    return tanya("Perubahan notulen belum disimpan dan akan hilang.", {
+      judul: "Tinggalkan tanpa menyimpan?",
+      ok: "Tinggalkan",
+      batal: "Tetap di sini",
+      jenis: "bahaya",
+    });
   }
 
   async function api(path, opts = {}) {
@@ -200,16 +306,26 @@
     try {
       res = await fetch(API + path, { credentials: "same-origin", ...opts });
     } catch {
-      throw new Error("Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.");
+      throw new Error(
+        "Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.",
+      );
     }
     let data = null;
-    try { data = await res.json(); } catch { data = null; }
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
     if (!res.ok || (data && data.success === false)) {
-      const pesan = (data && (data.error || data.message)) ||
-        (res.status === 401 ? "Sesi Anda sudah berakhir. Silakan masuk kembali." :
-          res.status === 403 ? "Akun Anda tidak memiliki wewenang untuk fitur notulen." :
-            res.status === 502 ? "Backend tidak dapat dihubungi." :
-              `Permintaan gagal (kode ${res.status}).`);
+      const pesan =
+        (data && (data.error || data.message)) ||
+        (res.status === 401
+          ? "Sesi Anda sudah berakhir. Silakan masuk kembali."
+          : res.status === 403
+            ? "Akun Anda tidak memiliki wewenang untuk fitur notulen."
+            : res.status === 502
+              ? "Backend tidak dapat dihubungi."
+              : `Permintaan gagal (kode ${res.status}).`);
       const err = new Error(pesan);
       err.status = res.status;
       err.data = data;
@@ -221,12 +337,15 @@
   function jam(detik) {
     const s = Math.max(0, Math.floor(Number(detik) || 0));
     return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
-      .map((n) => String(n).padStart(2, "0")).join(":");
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
   }
 
   function menitDetik(detik) {
     const s = Math.max(0, Math.floor(Number(detik) || 0));
-    return [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+    return [Math.floor(s / 60), s % 60]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
   }
 
   function sisaWaktu(detik) {
@@ -247,67 +366,125 @@
   function waktuLokal(iso) {
     if (!iso) return "-";
     try {
-      return new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" });
-    } catch { return iso; }
+      return new Date(iso).toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return iso;
+    }
   }
 
   function waktuLokalRingkas(iso) {
     if (!iso) return "-";
     try {
       const d = new Date(iso);
-      const tgl = d.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short" });
-      const jamMnt = d.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+      const tgl = d.toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "numeric",
+        month: "short",
+      });
+      const jamMnt = d.toLocaleTimeString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
       return `${tgl}, ${jamMnt}`;
-    } catch { return iso; }
+    } catch {
+      return iso;
+    }
   }
 
   /* Markdown sederhana → HTML */
   function markdown(md) {
-    const baris = String(md || "").replace(/\r\n/g, "\n").split("\n");
-    const inline = (t) => e(t)
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, "$1<em>$2</em>")
-      .replace(/`([^`]+)`/g, "<code>$1</code>");
+    const baris = String(md || "")
+      .replace(/\r\n/g, "\n")
+      .split("\n");
+    const inline = (t) =>
+      e(t)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, "$1<em>$2</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
     const out = [];
     let i = 0;
     while (i < baris.length) {
       const l = baris[i];
-      if (!l.trim()) { i++; continue; }
+      if (!l.trim()) {
+        i++;
+        continue;
+      }
       const h = l.match(/^(#{1,4})\s+(.*)$/);
-      if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+      if (h) {
+        out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`);
+        i++;
+        continue;
+      }
       if (/^\s*\|.*\|\s*$/.test(l)) {
         const rows = [];
-        while (i < baris.length && /^\s*\|.*\|\s*$/.test(baris[i])) rows.push(baris[i++]);
-        const sel = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        while (i < baris.length && /^\s*\|.*\|\s*$/.test(baris[i]))
+          rows.push(baris[i++]);
+        const sel = (r) =>
+          r
+            .trim()
+            .replace(/^\||\|$/g, "")
+            .split("|")
+            .map((c) => c.trim());
         const isSep = (r) => /^\s*\|?\s*:?-{2,}/.test(r.replace(/\|/g, "|"));
         let head = null;
         let body = rows;
-        if (rows.length > 1 && isSep(rows[1])) { head = sel(rows[0]); body = rows.slice(2); }
-        out.push(`<table>${head ? `<thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${
-          body.map((r) => `<tr>${sel(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+        if (rows.length > 1 && isSep(rows[1])) {
+          head = sel(rows[0]);
+          body = rows.slice(2);
+        }
+        out.push(
+          `<table>${head ? `<thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${body
+            .map(
+              (r) =>
+                `<tr>${sel(r)
+                  .map((c) => `<td>${inline(c)}</td>`)
+                  .join("")}</tr>`,
+            )
+            .join("")}</tbody></table>`,
+        );
         continue;
       }
       if (/^\s*[-*]\s+/.test(l)) {
         const items = [];
-        while (i < baris.length && /^\s*[-*]\s+/.test(baris[i])) items.push(baris[i++].replace(/^\s*[-*]\s+/, ""));
-        out.push(`<ul>${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ul>`);
+        while (i < baris.length && /^\s*[-*]\s+/.test(baris[i]))
+          items.push(baris[i++].replace(/^\s*[-*]\s+/, ""));
+        out.push(
+          `<ul>${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ul>`,
+        );
         continue;
       }
       if (/^\s*\d+[.)]\s+/.test(l)) {
         const items = [];
-        while (i < baris.length && /^\s*\d+[.)]\s+/.test(baris[i])) items.push(baris[i++].replace(/^\s*\d+[.)]\s+/, ""));
-        out.push(`<ol>${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`);
+        while (i < baris.length && /^\s*\d+[.)]\s+/.test(baris[i]))
+          items.push(baris[i++].replace(/^\s*\d+[.)]\s+/, ""));
+        out.push(
+          `<ol>${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`,
+        );
         continue;
       }
       if (/^\s*>/.test(l)) {
         const items = [];
-        while (i < baris.length && /^\s*>/.test(baris[i])) items.push(baris[i++].replace(/^\s*>\s?/, ""));
+        while (i < baris.length && /^\s*>/.test(baris[i]))
+          items.push(baris[i++].replace(/^\s*>\s?/, ""));
         out.push(`<blockquote>${items.map(inline).join("<br>")}</blockquote>`);
         continue;
       }
       const para = [];
-      while (i < baris.length && baris[i].trim() && !/^(#{1,4}\s|\s*[-*]\s|\s*\d+[.)]\s|\s*\||\s*>)/.test(baris[i])) para.push(baris[i++]);
-      if (!para.length) { out.push(`<p>${inline(baris[i++])}</p>`); continue; }
+      while (
+        i < baris.length &&
+        baris[i].trim() &&
+        !/^(#{1,4}\s|\s*[-*]\s|\s*\d+[.)]\s|\s*\||\s*>)/.test(baris[i])
+      )
+        para.push(baris[i++]);
+      if (!para.length) {
+        out.push(`<p>${inline(baris[i++])}</p>`);
+        continue;
+      }
       out.push(`<p>${para.map(inline).join("<br>")}</p>`);
     }
     return out.join("\n");
@@ -327,7 +504,11 @@
   }
 
   function resetScrollNotulen(el) {
-    try { window.scrollTo(0, 0); } catch { /* ignore */ }
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* ignore */
+    }
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;
     if (el) {
@@ -362,16 +543,33 @@
   async function closeNotulen() {
     if (nv.view === "perekam") return nvTutupPerekam();
     if (nv.rec) {
-      info("Tekan \"Selesai\" dan tunggu semua potongan terkirim sebelum menutup layar ini.", "Rekaman masih berjalan");
+      info(
+        'Tekan "Selesai" dan tunggu semua potongan terkirim sebelum menutup layar ini.',
+        "Rekaman masih berjalan",
+      );
       return;
     }
-    if (nv.editing && !(await tanya("Perubahan notulen belum disimpan. Tutup tanpa menyimpan?",
-      { judul: "Perubahan belum disimpan", ok: "Tutup tanpa menyimpan", batal: "Kembali", jenis: "bahaya" }))) return;
+    if (
+      nv.editing &&
+      !(await tanya(
+        "Perubahan notulen belum disimpan. Tutup tanpa menyimpan?",
+        {
+          judul: "Perubahan belum disimpan",
+          ok: "Tutup tanpa menyimpan",
+          batal: "Kembali",
+          jenis: "bahaya",
+        },
+      ))
+    )
+      return;
     berhentiPolling();
     nv.meetingId = null;
     nv.data = null;
     const el = document.getElementById("notulenView");
-    if (el) { el.classList.remove("show"); el.innerHTML = ""; }
+    if (el) {
+      el.classList.remove("show");
+      el.innerHTML = "";
+    }
     document.documentElement.classList.remove("nv-open");
     document.body.classList.remove("nv-open");
     document.documentElement.scrollLeft = 0;
@@ -391,8 +589,12 @@
           </div>
         </div>
         <div class="nv-alert-box nv-alert-err">${e(err.message)}
-          ${err.status === 401 ? `<div style="margin-top:10px;"><button class="nv-btn-blue-cta" onclick="nvMasukUlang()">Masuk kembali</button>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">Sesi login Anda sudah berakhir. Silakan masuk kembali.</div></div>` : ""}
+          ${
+            err.status === 401
+              ? `<div style="margin-top:10px;"><button class="nv-btn-blue-cta" onclick="nvMasukUlang()">Masuk kembali</button>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Sesi login Anda sudah berakhir. Silakan masuk kembali.</div></div>`
+              : ""
+          }
         </div>
       </div>`;
     }
@@ -402,7 +604,10 @@
     try {
       nv.ai = (await api("/status-ai")).ai;
     } catch {
-      nv.ai = { reachable: false, error: "Status service AI tidak dapat dibaca." };
+      nv.ai = {
+        reachable: false,
+        error: "Status service AI tidak dapat dibaca.",
+      };
     }
     try {
       nv.models = nv.ai.reachable ? await api("/models") : null;
@@ -425,12 +630,15 @@
 
   function htmlTopAiBadge() {
     const a = nv.ai;
-    if (!a) return `<div class="nv-pill-badge nv-pill-ai"><span class="nv-dot-pulse"></span> Memeriksa AI...</div>`;
+    if (!a)
+      return `<div class="nv-pill-badge nv-pill-ai"><span class="nv-dot-pulse"></span> Memeriksa AI...</div>`;
     if (!a.reachable) {
       return `<div class="nv-pill-badge nv-pill-ai-err" title="${e(a.error)}">${SVGS.alertTriangle} AI Tidak Aktif</div>`;
     }
     const ram = a.ram || {};
-    const gb = ram.available_mb ? (ram.available_mb / 1024).toFixed(1) + " GB" : "1.0 GB";
+    const gb = ram.available_mb
+      ? (ram.available_mb / 1024).toFixed(1) + " GB"
+      : "1.0 GB";
     const cukup = ram.enough_for_whisper !== false;
     return `<div class="nv-pill-badge ${cukup ? "nv-pill-ai" : "nv-pill-ai-warn"}">
       <span class="nv-dot-pulse" style="${cukup ? "" : "background:#f59e0b;"}"></span> AI Aktif · ${gb}
@@ -452,19 +660,25 @@
 
   function htmlModelFormCols() {
     const m = nv.models || {};
-    const currentW = nv.pilih.whisper || (m.default_whisper || "small");
-    const currentL = nv.pilih.llm || (m.default_llm || "qwen3:4b");
+    const currentW = nv.pilih.whisper || m.default_whisper || "small";
+    const currentL = nv.pilih.llm || m.default_llm || "qwen3:4b";
 
     // Whisper options
     let opsiW = "";
     if (m.whisper && m.whisper.length) {
-      opsiW = m.whisper.map((w) => {
-        const val = w.name;
-        const sel = currentW === val ? "selected" : "";
-        const desc = KETERANGAN_WHISPER[w.name] ? ` · ${KETERANGAN_WHISPER[w.name]}` : "";
-        const ram = w.required_ram_mb ? ` · ~${(w.required_ram_mb / 1024).toFixed(0)} GB RAM` : "";
-        return `<option value="${e(val)}" ${sel}>${e(w.name)}${w.default ? " (Default)" : ""}${desc}${ram}</option>`;
-      }).join("");
+      opsiW = m.whisper
+        .map((w) => {
+          const val = w.name;
+          const sel = currentW === val ? "selected" : "";
+          const desc = KETERANGAN_WHISPER[w.name]
+            ? ` · ${KETERANGAN_WHISPER[w.name]}`
+            : "";
+          const ram = w.required_ram_mb
+            ? ` · ~${(w.required_ram_mb / 1024).toFixed(0)} GB RAM`
+            : "";
+          return `<option value="${e(val)}" ${sel}>${e(w.name)}${w.default ? " (Default)" : ""}${desc}${ram}</option>`;
+        })
+        .join("");
     } else {
       // Daftar model belum terbaca (service AI mati): jangan tawarkan model yang belum tentu terpasang.
       opsiW = `<option value="">Default server</option>`;
@@ -474,16 +688,20 @@
     let opsiL = "";
     const biasa = rapatBiasa();
     if (m.llm && m.llm.length) {
-      opsiL = m.llm.map((l) => {
-        const val = l.name;
-        const sel = currentL === val ? "selected" : "";
-        if (l.cloud) {
-          // Claude (cloud) hanya boleh dipilih untuk rapat Biasa; backend juga menolaknya untuk rapat Rahasia.
-          return `<option value="${e(val)}" ${sel} ${biasa ? "" : "disabled"}>☁ ${e(l.name)} · ${biasa ? "cloud" : "hanya rapat Biasa"}</option>`;
-        }
-        const ram = l.size_mb ? ` · Butuh ~${((l.size_mb + 1500) / 1024).toFixed(1)} GB RAM` : "";
-        return `<option value="${e(val)}" ${sel}>${e(l.name)}${l.default ? " (Default)" : ""}${ram}</option>`;
-      }).join("");
+      opsiL = m.llm
+        .map((l) => {
+          const val = l.name;
+          const sel = currentL === val ? "selected" : "";
+          if (l.cloud) {
+            // Claude (cloud) hanya boleh dipilih untuk rapat Biasa; backend juga menolaknya untuk rapat Rahasia.
+            return `<option value="${e(val)}" ${sel} ${biasa ? "" : "disabled"}>☁ ${e(l.name)} · ${biasa ? "cloud" : "hanya rapat Biasa"}</option>`;
+          }
+          const ram = l.size_mb
+            ? ` · Butuh ~${((l.size_mb + 1500) / 1024).toFixed(1)} GB RAM`
+            : "";
+          return `<option value="${e(val)}" ${sel}>${e(l.name)}${l.default ? " (Default)" : ""}${ram}</option>`;
+        })
+        .join("");
     } else {
       opsiL = `<option value="">Default server</option>`;
     }
@@ -491,8 +709,12 @@
     const catatanCloud = modelCloud(nv.pilih.llm)
       ? `<p class="nv-cloud-note">${SVGS.cloud} Teks transkrip rapat ini akan dikirim ke Anthropic (Claude) untuk menyusun notulen.
           Audio dan transkripsi tetap di server instansi.</p>`
-      : adaCloud && !biasa ? `<p class="nv-help-note">Claude (cloud) hanya bisa dipilih untuk rapat berklasifikasi Biasa.</p>` : "";
-    const tombolInfo = (jenis) => `<button type="button" class="nv-info-btn ${nv.info === jenis ? "open" : ""}"
+      : adaCloud && !biasa
+        ? `<p class="nv-help-note">Claude (cloud) hanya bisa dipilih untuk rapat berklasifikasi Biasa.</p>`
+        : "";
+    const tombolInfo = (
+      jenis,
+    ) => `<button type="button" class="nv-info-btn ${nv.info === jenis ? "open" : ""}"
       onclick="nvInfo('${jenis}')" aria-expanded="${nv.info === jenis}" title="Spesifikasi minimal tiap model">i</button>`;
 
     // Diarization options
@@ -509,7 +731,9 @@
     // Hanya rapat Biasa yang ditawarkan lewat bot, jadi pilihan ini tidak ada
     // gunanya untuk rapat Rahasia: transkripnya akan menggantung tanpa notulen
     // sekaligus tanpa tawaran.
-    const blokTanyaDulu = !biasa ? "" : `
+    const blokTanyaDulu = !biasa
+      ? ""
+      : `
       <div class="nv-tanya-dulu">
         <label class="nv-check-label">
           <input type="checkbox" ${nv.tanyaDulu ? "checked" : ""}
@@ -547,7 +771,8 @@
     const currentL = nv.pilih.llm || nv.models?.default_llm || "qwen3:4b";
     if (modelCloud(currentL)) return ""; // Claude tidak memakai RAM server
     // Hanya peringatan RAM bila memang kurang; galat lain ditampilkan apa adanya di tab Notulen.
-    const ramKurang = availMb != null && availMb < 2500 && /4b|8b|12b|14b/.test(currentL);
+    const ramKurang =
+      availMb != null && availMb < 2500 && /4b|8b|12b|14b/.test(currentL);
     if (!ramKurang) return "";
 
     return `
@@ -573,7 +798,9 @@
       </div>`;
     }
 
-    return files.map((f) => `
+    return files
+      .map(
+        (f) => `
       <div class="nv-file-row">
         <div class="nv-file-left">
           <button type="button" class="nv-file-play-btn" onclick="nvPutar('${e(f.id)}')" title="Putar audio">
@@ -594,7 +821,9 @@
           ${SVGS.trash}
         </button>
       </div>
-    `).join("");
+    `,
+      )
+      .join("");
   }
 
   /* ---------- Render Utama ---------- */
@@ -637,7 +866,10 @@
               <h1 class="nv-meeting-h1">${e(m.title)}</h1>
               ${htmlHeaderStatusBadge(mn.status, mn.minutesError)}
             </div>
-            <div class="nv-header-actions">
+            <div class="nv-header-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="nv-btn-outline-perekam" style="border-color:#ddd6fe;background:#f5f3ff;color:#5b21b6;" onclick="nvBukaQrNotulen()" title="Tampilkan QR Barcode khusus Notulen AI untuk di-scan oleh User">
+                ${SVGS.qr} QR Notulen AI
+              </button>
               <button type="button" class="nv-btn-outline-perekam" onclick="nvBukaPerekam()">
                 ${SVGS.mic} Mode Perekam Ruangan
               </button>
@@ -827,7 +1059,8 @@
   function htmlKlasifikasi(mn, proses) {
     const biasa = mn.classification === "BIASA";
     const oleh = mn.classificationBy
-      ? ` Diatur oleh ${e(mn.classificationBy)}${mn.classificationAt ? `, ${waktuLokal(mn.classificationAt)}` : ""}.` : "";
+      ? ` Diatur oleh ${e(mn.classificationBy)}${mn.classificationAt ? `, ${waktuLokal(mn.classificationAt)}` : ""}.`
+      : "";
     return `
       <div class="nv-klas ${biasa ? "nv-klas-biasa" : "nv-klas-rahasia"}">
         <div class="nv-klas-row">
@@ -839,9 +1072,11 @@
               onclick="nvKlasifikasi('BIASA')" ${proses ? "disabled" : ""}>Biasa</button>
           </div>
         </div>
-        <p>${biasa
-          ? "Audio dan transkripsi tetap diproses di server instansi. Notulen <b>boleh</b> disusun dengan Claude (cloud): bila dipilih, teks transkrip dikirim ke server Anthropic."
-          : "Audio, transkrip, dan notulen diproses sepenuhnya di server instansi dan tidak dikirim ke layanan cloud."}${oleh}</p>
+        <p>${
+          biasa
+            ? "Audio dan transkripsi tetap diproses di server instansi. Notulen <b>boleh</b> disusun dengan Claude (cloud): bila dipilih, teks transkrip dikirim ke server Anthropic."
+            : "Audio, transkrip, dan notulen diproses sepenuhnya di server instansi dan tidak dikirim ke layanan cloud."
+        }${oleh}</p>
       </div>`;
   }
 
@@ -863,7 +1098,9 @@
     if (!mn) return;
     const adaFile = (nv.data.files || []).some((f) => f.sizeBytes > 0);
     const slot = document.getElementById("nvProgressSlot");
-    if (slot) slot.innerHTML = mn.status === "PROCESSING" ? htmlProcessingProgress(mn) : "";
+    if (slot)
+      slot.innerHTML =
+        mn.status === "PROCESSING" ? htmlProcessingProgress(mn) : "";
     const aksi = document.getElementById("nvAksiProses");
     if (aksi) aksi.innerHTML = htmlAksiProses(mn, adaFile);
   }
@@ -873,32 +1110,50 @@
     const m = nv.models || {};
     const avail = nv.ai?.ram?.available_mb;
     const gb = (mb) => `${(mb / 1024).toFixed(1).replace(".", ",")} GB`;
-    const muat = (butuh) => (avail == null ? "-" : avail >= butuh
-      ? `<span class="nv-fit-ok">✓ muat</span>` : `<span class="nv-fit-no">✗ RAM kurang</span>`);
+    const muat = (butuh) =>
+      avail == null
+        ? "-"
+        : avail >= butuh
+          ? `<span class="nv-fit-ok">✓ muat</span>`
+          : `<span class="nv-fit-no">✗ RAM kurang</span>`;
     let isi;
     if (jenis === "whisper") {
       isi = `<table class="nv-spec"><thead><tr><th>Model</th><th>RAM bebas min.</th><th>CPU</th><th>GPU NVIDIA</th>
-        <th>Waktu proses</th><th>Rapat 6 jam</th><th>Saat ini</th><th>Catatan</th></tr></thead><tbody>${
-        (m.whisper || []).map((w) => {
-          const sp = SPEK_WHISPER[w.name] || {};
-          return `<tr><td><b>${e(w.name)}</b></td><td>${gb(w.required_ram_mb)}</td><td>${e(sp.cpu || "-")}</td><td>${e(sp.gpu || "-")}</td>
+        <th>Waktu proses</th><th>Rapat 6 jam</th><th>Saat ini</th><th>Catatan</th></tr></thead><tbody>${(
+          m.whisper || []
+        )
+          .map((w) => {
+            const sp = SPEK_WHISPER[w.name] || {};
+            return `<tr><td><b>${e(w.name)}</b></td><td>${gb(w.required_ram_mb)}</td><td>${e(sp.cpu || "-")}</td><td>${e(sp.gpu || "-")}</td>
             <td>${e(sp.cepat || "-")}</td><td>${e(sp.rapat6 || "-")}</td><td>${muat(w.required_ram_mb)}</td><td>${e(sp.catatan || "")}</td></tr>`;
-        }).join("")}</tbody></table>
+          })
+          .join("")}</tbody></table>
         <p class="nv-help-note">Waktu proses = lama transkripsi dibanding durasi audio, di CPU int8 dengan 3–4 thread.
           Dengan GPU NVIDIA semua model jauh lebih cepat (±0,05× durasi). Pemisahan pembicara menambah ±0,3× durasi
           dan ±0,5 GB RAM per jam audio. Tahap transkripsi, pemisahan pembicara, dan notulen berjalan bergantian,
           jadi kebutuhan RAM-nya tidak dijumlahkan.</p>`;
     } else {
-      const daftar = (m.llm || []).length ? m.llm : Object.keys(SPEK_LLM).map((name) => ({ name }));
+      const daftar = (m.llm || []).length
+        ? m.llm
+        : Object.keys(SPEK_LLM).map((name) => ({ name }));
       isi = `<table class="nv-spec"><thead><tr><th>Model</th><th>RAM bebas min.</th><th>CPU</th><th>GPU NVIDIA</th>
-        <th>Kecepatan</th><th>Catatan</th></tr></thead><tbody>${
-        daftar.map((l) => {
-          const sp = modelCloud(l.name) ? SPEK_CLAUDE : SPEK_LLM[l.name] || SPEK_LLM[String(l.name).replace(/:latest$/, "")] || {};
-          const ram = sp.ram || (l.size_mb ? `≥ ${gb(l.size_mb + 1536)} (ukuran model + 1,5 GB)` : "-");
-          return `<tr><td><b>${e(l.name)}</b>${l.size_mb ? `<br><span class="nv-help-note">file ±${gb(l.size_mb)}</span>` : ""}</td>
+        <th>Kecepatan</th><th>Catatan</th></tr></thead><tbody>${daftar
+          .map((l) => {
+            const sp = modelCloud(l.name)
+              ? SPEK_CLAUDE
+              : SPEK_LLM[l.name] ||
+                SPEK_LLM[String(l.name).replace(/:latest$/, "")] ||
+                {};
+            const ram =
+              sp.ram ||
+              (l.size_mb
+                ? `≥ ${gb(l.size_mb + 1536)} (ukuran model + 1,5 GB)`
+                : "-");
+            return `<tr><td><b>${e(l.name)}</b>${l.size_mb ? `<br><span class="nv-help-note">file ±${gb(l.size_mb)}</span>` : ""}</td>
             <td>${e(ram)}</td><td>${e(sp.cpu || "≥ 4 core")}</td><td>${e(sp.gpu || "Opsional")}</td>
             <td>${e(sp.cepat || "-")}</td><td>${e(sp.catatan || "")}</td></tr>`;
-        }).join("")}</tbody></table>
+          })
+          .join("")}</tbody></table>
         <p class="nv-help-note">Dengan konteks 8192 token (OLLAMA_NUM_CTX). Rapat 6 jam ≈ 15–20 potongan transkrip.
           Ambang RAM yang dipakai server sebelum memanggil LLM diatur di LLM_MIN_FREE_RAM_MB.</p>`;
     }
@@ -921,16 +1176,21 @@
   }
 
   function htmlProcessingProgress(mn) {
-    const urutan = TAHAP.filter(([k]) => k !== "diarizing" || mn.diarization || mn.stage === "diarizing")
-      .filter(([k]) => mn.jobType !== "summarize" || k === "summarizing");
+    const urutan = TAHAP.filter(
+      ([k]) => k !== "diarizing" || mn.diarization || mn.stage === "diarizing",
+    ).filter(([k]) => mn.jobType !== "summarize" || k === "summarizing");
     const idx = urutan.findIndex(([k]) => k === mn.stage);
     return `
       <div class="nv-steps">
-        ${urutan.map(([k, label], i) => `
+        ${urutan
+          .map(
+            ([k, label], i) => `
           <div class="nv-step ${i < idx ? "done" : i === idx ? "active" : ""}">
             <span>${i < idx ? "✓" : i + 1}</span>${label}
           </div>
-        `).join("")}
+        `,
+          )
+          .join("")}
       </div>
       <div class="nv-progress"><div style="width:${Math.round((mn.progress || 0) * 100)}%"></div></div>
       <div class="nv-progress-meta">
@@ -944,27 +1204,35 @@
   }
 
   function htmlTabTranskrip(mn) {
-    const spk = [...new Set((mn.transcript || []).map((s) => s.speaker).filter(Boolean))];
+    const spk = [
+      ...new Set((mn.transcript || []).map((s) => s.speaker).filter(Boolean)),
+    ];
     const nama = mn.speakers || {};
     const proses = mn.status === "PROCESSING";
 
     // Speaker renaming section if diarization detected speakers
-    const spkRenaming = spk.length ? `
+    const spkRenaming = spk.length
+      ? `
       <div class="nv-speaker-rename-bar">
         <div class="nv-speaker-rename-title">Penamaan Pembicara Terdeteksi</div>
         <div class="nv-speaker-chips">
-          ${spk.map((s) => `
+          ${spk
+            .map(
+              (s) => `
             <label class="nv-spk-chip-label">
               <span>${e(s)}:</span>
               <input class="nv-select-field" style="padding:4px 8px;font-size:12px;" data-spk="${e(s)}" value="${e(nama[s] || "")}" placeholder="mis. Pak Budi">
             </label>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
         <button type="button" class="nv-btn-outline-download" style="padding:5px 12px;font-size:12px;" onclick="nvSimpanNama()" ${proses ? "disabled" : ""}>
           Simpan Nama Pembicara
         </button>
       </div>
-    ` : "";
+    `
+      : "";
 
     let lines = mn.transcript || [];
 
@@ -985,19 +1253,27 @@
       return `${spkRenaming}<div style="padding:24px;text-align:center;color:#94a3b8;font-size:13.5px;">Belum ada transkrip ucapan yang terdeteksi. Silakan proses audio rapat terlebih dahulu.</div>`;
     }
 
-    const rows = lines.map((s) => {
-      const spkLabel = s.speaker ? `<span class="nv-speaker-tag">${e(nama[s.speaker] || s.speaker)}:</span>` : "";
-      return `
+    const rows = lines
+      .map((s) => {
+        const spkLabel = s.speaker
+          ? `<span class="nv-speaker-tag">${e(nama[s.speaker] || s.speaker)}:</span>`
+          : "";
+        return `
         <div class="nv-dialogue-row">
           <span class="nv-ts-pill">${jam(s.start)}</span>
           <p class="nv-dialogue-text">${spkLabel}${e(s.text)}</p>
         </div>
       `;
-    }).join("");
+      })
+      .join("");
 
     return `
-      ${mn.transcriptBaru ? `<div class="nv-alert-box nv-alert-warn">Transkrip sudah jadi. Notulen sedang disusun AI.
-        Nama pembicara bisa disimpan setelah proses selesai.</div>` : ""}
+      ${
+        mn.transcriptBaru
+          ? `<div class="nv-alert-box nv-alert-warn">Transkrip sudah jadi. Notulen sedang disusun AI.
+        Nama pembicara bisa disimpan setelah proses selesai.</div>`
+          : ""
+      }
       ${spkRenaming}
       <div class="nv-transkrip-box">
         ${rows}
@@ -1012,10 +1288,10 @@
       ? `<div class="nv-alert-box nv-alert-warn">Notulen sedang disusun AI dari transkrip terbaru.
           ${mn.hasMinutes ? "Yang tampil di bawah masih notulen dari proses sebelumnya." : "Halaman ini diperbarui sendiri setelah selesai."}</div>`
       : !mn.hasMinutes
-      ? `<div class="nv-alert-box nv-alert-warn">Notulen belum tersedia. Gunakan tombol "Buat Ulang Notulen" di tab Transkrip atau tunggu proses selesai.</div>`
-      : draf
-        ? `<div class="nv-alert-box nv-alert-draft"><b>DRAF HASIL AI &mdash; wajib ditinjau notulis.</b> Periksa nama, keputusan, PIC, dan tenggat sebelum dibagikan. AI bisa salah dengar atau salah ringkas.</div>`
-        : `<div class="nv-alert-box nv-alert-ok">Sudah ditinjau${mn.minutesEditedBy ? ` oleh ${e(mn.minutesEditedBy)}` : ""}${mn.minutesEditedAt ? `, ${waktuLokal(mn.minutesEditedAt)}` : ""}.</div>`;
+        ? `<div class="nv-alert-box nv-alert-warn">Notulen belum tersedia. Gunakan tombol "Buat Ulang Notulen" di tab Transkrip atau tunggu proses selesai.</div>`
+        : draf
+          ? `<div class="nv-alert-box nv-alert-draft"><b>DRAF HASIL AI &mdash; wajib ditinjau notulis.</b> Periksa nama, keputusan, PIC, dan tenggat sebelum dibagikan. AI bisa salah dengar atau salah ringkas.</div>`
+          : `<div class="nv-alert-box nv-alert-ok">Sudah ditinjau${mn.minutesEditedBy ? ` oleh ${e(mn.minutesEditedBy)}` : ""}${mn.minutesEditedAt ? `, ${waktuLokal(mn.minutesEditedAt)}` : ""}.</div>`;
 
     if (nv.editing) {
       return `
@@ -1071,15 +1347,21 @@
 
   function nvGunakanModelRingan() {
     // Hanya model lokal yang benar-benar terpasang di Ollama (ukuran < ±2 GB).
-    const ringan = (nv.models?.llm || []).filter((l) => !l.cloud && l.size_mb && l.size_mb < 2000)
+    const ringan = (nv.models?.llm || [])
+      .filter((l) => !l.cloud && l.size_mb && l.size_mb < 2000)
       .sort((a, b) => a.size_mb - b.size_mb)[0];
     if (!ringan) {
-      info("Belum ada model ringan di Ollama server. Pasang dulu, mis.: ollama pull qwen2.5:1.5b", "Model ringan belum tersedia");
+      info(
+        "Belum ada model ringan di Ollama server. Pasang dulu, mis.: ollama pull qwen2.5:1.5b",
+        "Model ringan belum tersedia",
+      );
       return;
     }
     const chosen = ringan.name;
     nv.pilih.llm = chosen;
-    beritahu(`Model LLM dialihkan ke model ringan (${chosen}). Memulai pembuatan ulang notulen...`);
+    beritahu(
+      `Model LLM dialihkan ke model ringan (${chosen}). Memulai pembuatan ulang notulen...`,
+    );
     render();
     nvBuatUlang();
   }
@@ -1134,14 +1416,18 @@
     nvCloseRoomMenu();
   }
 
-  document.addEventListener("pointerdown", (ev) => {
-    if (isExportMenuOpen() && !ev.target.closest?.(".nv-dropdown-export")) {
-      nvCloseExportMenu();
-    }
-    if (isRoomMenuOpen() && !ev.target.closest?.("#nvRoomPicker")) {
-      nvCloseRoomMenu();
-    }
-  }, { passive: true });
+  document.addEventListener(
+    "pointerdown",
+    (ev) => {
+      if (isExportMenuOpen() && !ev.target.closest?.(".nv-dropdown-export")) {
+        nvCloseExportMenu();
+      }
+      if (isRoomMenuOpen() && !ev.target.closest?.("#nvRoomPicker")) {
+        nvCloseRoomMenu();
+      }
+    },
+    { passive: true },
+  );
 
   document.addEventListener("click", (ev) => {
     if (isExportMenuOpen() && !ev.target.closest?.(".nv-dropdown-export")) {
@@ -1161,41 +1447,60 @@
     }
   });
 
-  window.addEventListener("scroll", (ev) => {
-    if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
-      nvCloseExportMenu();
-    }
-    if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
-      nvCloseRoomMenu();
-    }
-  }, { capture: true, passive: true });
+  window.addEventListener(
+    "scroll",
+    (ev) => {
+      if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
+        nvCloseExportMenu();
+      }
+      if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
+        nvCloseRoomMenu();
+      }
+    },
+    { capture: true, passive: true },
+  );
 
-  window.addEventListener("wheel", (ev) => {
-    if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
-      nvCloseExportMenu();
-    }
-    if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
-      nvCloseRoomMenu();
-    }
-  }, { passive: true });
+  window.addEventListener(
+    "wheel",
+    (ev) => {
+      if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
+        nvCloseExportMenu();
+      }
+      if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
+        nvCloseRoomMenu();
+      }
+    },
+    { passive: true },
+  );
 
-  window.addEventListener("touchmove", (ev) => {
-    if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
-      nvCloseExportMenu();
-    }
-    if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
-      nvCloseRoomMenu();
-    }
-  }, { passive: true });
+  window.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (isExportMenuOpen() && !ev.target?.closest?.("#nvExportMenu")) {
+        nvCloseExportMenu();
+      }
+      if (isRoomMenuOpen() && !ev.target?.closest?.("#nvRoomPickerMenu")) {
+        nvCloseRoomMenu();
+      }
+    },
+    { passive: true },
+  );
 
   window.addEventListener("resize", closeAllFloatingMenus, { passive: true });
   window.addEventListener("blur", closeAllFloatingMenus);
   try {
     if (window.parent && window.parent !== window) {
-      window.parent.addEventListener("scroll", closeAllFloatingMenus, { capture: true, passive: true });
-      window.parent.addEventListener("pointerdown", closeAllFloatingMenus, { passive: true });
+      window.parent.addEventListener("scroll", closeAllFloatingMenus, {
+        capture: true,
+        passive: true,
+      });
+      window.parent.addEventListener("pointerdown", closeAllFloatingMenus, {
+        passive: true,
+      });
     }
-  } catch { /* cross-origin */ }
+  } catch {
+    /* cross-origin */
+  }
 
   function nvEdit() {
     nv.editing = true;
@@ -1212,19 +1517,34 @@
     const markdownBaru = document.getElementById("nvMdEdit")?.value ?? "";
     const reviewed = Boolean(document.getElementById("nvReviewed")?.checked);
     try {
-      const r = await api(`/meetings/${encodeURIComponent(nv.meetingId)}/minutes`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ markdown: markdownBaru, reviewed }),
-      });
+      const r = await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/minutes`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ markdown: markdownBaru, reviewed }),
+        },
+      );
       nv.data.minutes = r.minutes;
       nv.editing = false;
-      beritahu(reviewed ? "Notulen disimpan dan ditandai sudah ditinjau." : "Notulen disimpan (masih berstatus draf).");
+      beritahu(
+        reviewed
+          ? "Notulen disimpan dan ditandai sudah ditinjau."
+          : "Notulen disimpan (masih berstatus draf).",
+      );
       render();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   function namaBerkas(ext) {
     const m = nv.data?.meeting || {};
-    return `Notulen - ${m.title || "Rapat"} - ${m.date || ""}`.replace(/[\\/:*?"<>|]+/g, " ").trim() + ext;
+    return (
+      `Notulen - ${m.title || "Rapat"} - ${m.date || ""}`
+        .replace(/[\\/:*?"<>|]+/g, " ")
+        .trim() + ext
+    );
   }
 
   function unduhTeks(isi, nama, tipe) {
@@ -1239,15 +1559,27 @@
   }
 
   function nvUnduhMd() {
-    unduhTeks(nv.data?.minutes?.minutesMarkdown || "", namaBerkas(".md"), "text/markdown;charset=utf-8");
+    unduhTeks(
+      nv.data?.minutes?.minutesMarkdown || "",
+      namaBerkas(".md"),
+      "text/markdown;charset=utf-8",
+    );
   }
 
   function nvUnduhTranskrip() {
     const mn = nv.data?.minutes || {};
     const nama = mn.speakers || {};
     const isi = (mn.transcript || [])
-      .map((s) => `[${jam(s.start)}]${s.speaker ? ` ${nama[s.speaker] || s.speaker}:` : ""} ${s.text}`).join("\n");
-    unduhTeks(isi + "\n", namaBerkas(".txt").replace(/^Notulen/, "Transkrip"), "text/plain;charset=utf-8");
+      .map(
+        (s) =>
+          `[${jam(s.start)}]${s.speaker ? ` ${nama[s.speaker] || s.speaker}:` : ""} ${s.text}`,
+      )
+      .join("\n");
+    unduhTeks(
+      isi + "\n",
+      namaBerkas(".txt").replace(/^Notulen/, "Transkrip"),
+      "text/plain;charset=utf-8",
+    );
   }
 
   function nvCetak() {
@@ -1271,7 +1603,8 @@
       ${markdown(mn.minutesMarkdown)}
       </body></html>`;
     const frame = document.createElement("iframe");
-    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    frame.style.cssText =
+      "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
     document.body.appendChild(frame);
     const doc = frame.contentWindow.document;
     doc.open();
@@ -1291,7 +1624,9 @@
     nv.pollTimer = setInterval(async () => {
       if (!nv.meetingId) return berhentiPolling();
       try {
-        const { minutes } = await api(`/meetings/${encodeURIComponent(nv.meetingId)}/status`);
+        const { minutes } = await api(
+          `/meetings/${encodeURIComponent(nv.meetingId)}/status`,
+        );
         if (!minutes || minutes.status !== "PROCESSING") {
           berhentiPolling();
           const dibatalkan = nv.membatalkan;
@@ -1299,11 +1634,17 @@
           await muatUlang();
           cekAI();
           if (dibatalkan) {
-            beritahu(/dibatalkan/i.test(minutes?.minutesError || "")
-              ? "Pembuatan notulen dibatalkan. Transkrip tetap tersimpan."
-              : "Proses dibatalkan. Hasil sebelumnya (jika ada) tidak berubah.");
+            beritahu(
+              /dibatalkan/i.test(minutes?.minutesError || "")
+                ? "Pembuatan notulen dibatalkan. Transkrip tetap tersimpan."
+                : "Proses dibatalkan. Hasil sebelumnya (jika ada) tidak berubah.",
+            );
           } else if (minutes?.status === "DONE") {
-            beritahu(minutes.minutesError ? "Transkrip selesai, tetapi notulen gagal dibuat." : "Pemrosesan selesai.");
+            beritahu(
+              minutes.minutesError
+                ? "Transkrip selesai, tetapi notulen gagal dibuat."
+                : "Pemrosesan selesai.",
+            );
           } else if (minutes?.status === "FAILED") {
             beritahu("Pemrosesan gagal. Lihat keterangan di halaman notulen.");
           }
@@ -1319,7 +1660,10 @@
         nv.data.minutes = { ...nv.data.minutes, ...minutes };
         perbaruiProses();
       } catch (err) {
-        if (err.status === 401 || err.status === 403) { berhentiPolling(); beritahu(err.message); }
+        if (err.status === 401 || err.status === 403) {
+          berhentiPolling();
+          beritahu(err.message);
+        }
       }
     }, POLL_MS);
   }
@@ -1359,20 +1703,26 @@
     for (const file of files) {
       const id = "u" + Math.random().toString(36).slice(2);
       const displayName = namaFileUnggah(file);
-      document.getElementById("nvUpload")?.insertAdjacentHTML("beforeend", `<div class="nv-up" id="${id}"><span>${e(displayName)} (${ukuran(file.size)})</span>
-        <div class="nv-progress nv-progress-sm"><div style="width:0%"></div></div><span style="color:#64748b;font-size:12px;">0%</span></div>`);
+      document.getElementById("nvUpload")?.insertAdjacentHTML(
+        "beforeend",
+        `<div class="nv-up" id="${id}"><span>${e(displayName)} (${ukuran(file.size)})</span>
+        <div class="nv-progress nv-progress-sm"><div style="width:0%"></div></div><span style="color:#64748b;font-size:12px;">0%</span></div>`,
+      );
       try {
         await unggahSatu(file, displayName, (p) => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.querySelector(".nv-progress div").style.width = `${Math.round(p * 100)}%`;
-          el.querySelector("span:last-child").textContent = p >= 1 ? "Menyimpan…" : `${Math.round(p * 100)}%`;
+          el.querySelector(".nv-progress div").style.width =
+            `${Math.round(p * 100)}%`;
+          el.querySelector("span:last-child").textContent =
+            p >= 1 ? "Menyimpan…" : `${Math.round(p * 100)}%`;
         });
         document.getElementById(id)?.remove();
         beritahu(`File "${displayName}" berhasil diunggah.`);
       } catch (err) {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = `<div class="nv-alert-box nv-alert-err">${e(displayName)}: ${e(err.message)}</div>`;
+        if (el)
+          el.innerHTML = `<div class="nv-alert-box nv-alert-err">${e(displayName)}: ${e(err.message)}</div>`;
       }
     }
     await muatUlang();
@@ -1381,19 +1731,40 @@
   function unggahSatu(file, namaFile, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", `${API}/meetings/${encodeURIComponent(nv.meetingId)}/audio`);
+      xhr.open(
+        "POST",
+        `${API}/meetings/${encodeURIComponent(nv.meetingId)}/audio`,
+      );
       xhr.withCredentials = true;
       xhr.setRequestHeader("Content-Type", "application/octet-stream");
-      xhr.setRequestHeader("X-File-Name", encodeURIComponent(namaFile || file.name));
+      xhr.setRequestHeader(
+        "X-File-Name",
+        encodeURIComponent(namaFile || file.name),
+      );
       xhr.setRequestHeader("X-File-Type", file.type || "");
-      xhr.upload.onprogress = (ev) => ev.lengthComputable && onProgress(ev.loaded / ev.total);
-      xhr.onerror = () => reject(new Error("Unggahan terputus. Periksa koneksi lalu coba lagi."));
-      xhr.ontimeout = () => reject(new Error("Unggahan terlalu lama (timeout)."));
+      xhr.upload.onprogress = (ev) =>
+        ev.lengthComputable && onProgress(ev.loaded / ev.total);
+      xhr.onerror = () =>
+        reject(new Error("Unggahan terputus. Periksa koneksi lalu coba lagi."));
+      xhr.ontimeout = () =>
+        reject(new Error("Unggahan terlalu lama (timeout)."));
       xhr.onload = () => {
         let data = null;
-        try { data = JSON.parse(xhr.responseText); } catch { data = null; }
-        if (xhr.status >= 200 && xhr.status < 300 && data?.success !== false) return resolve(data);
-        reject(new Error((data && data.error) || (xhr.status === 413 ? "File terlalu besar untuk server." : `Unggahan gagal (kode ${xhr.status}).`)));
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          data = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && data?.success !== false)
+          return resolve(data);
+        reject(
+          new Error(
+            (data && data.error) ||
+              (xhr.status === 413
+                ? "File terlalu besar untuk server."
+                : `Unggahan gagal (kode ${xhr.status}).`),
+          ),
+        );
       };
       xhr.send(file);
     });
@@ -1410,27 +1781,58 @@
     const adaHasil = Boolean(mn?.hasTranscript || mn?.hasMinutes);
     const fileTerakhir = (nv.data?.files || []).length <= 1;
     // Audio terakhir dihapus: tawarkan sekalian menghapus transkrip & notulennya.
-    const centang = adaHasil && fileTerakhir ? { label: "Hapus juga transkrip dan notulen rapat ini", nilai: true } : null;
-    const pesan = "File audio ini akan dihapus permanen dan tidak bisa dikembalikan."
-      + (adaHasil && !fileTerakhir ? " Transkrip dan notulen tidak ikut terhapus." : "");
-    if (!(await tanya(pesan, { judul: "Hapus file audio?", ok: "Hapus", jenis: "bahaya", centang }))) return;
+    const centang =
+      adaHasil && fileTerakhir
+        ? { label: "Hapus juga transkrip dan notulen rapat ini", nilai: true }
+        : null;
+    const pesan =
+      "File audio ini akan dihapus permanen dan tidak bisa dikembalikan." +
+      (adaHasil && !fileTerakhir
+        ? " Transkrip dan notulen tidak ikut terhapus."
+        : "");
+    if (
+      !(await tanya(pesan, {
+        judul: "Hapus file audio?",
+        ok: "Hapus",
+        jenis: "bahaya",
+        centang,
+      }))
+    )
+      return;
     try {
-      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/audio/${encodeURIComponent(fileId)}`, { method: "DELETE" });
+      await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/audio/${encodeURIComponent(fileId)}`,
+        { method: "DELETE" },
+      );
       if (centang?.nilai) {
-        await api(`/meetings/${encodeURIComponent(nv.meetingId)}/minutes`, { method: "DELETE" });
+        await api(`/meetings/${encodeURIComponent(nv.meetingId)}/minutes`, {
+          method: "DELETE",
+        });
         nv.editing = false;
       }
-      beritahu(centang?.nilai ? "File audio, transkrip, dan notulen dihapus." : "File audio dihapus.");
+      beritahu(
+        centang?.nilai
+          ? "File audio, transkrip, dan notulen dihapus."
+          : "File audio dihapus.",
+      );
       await muatUlang();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   /* ---------- Aksi AI: Proses, Buat Ulang, Klasifikasi, Hapus Hasil ---------- */
 
   async function nvProses() {
     const mn = nv.data?.minutes;
-    if (mn?.hasTranscript && !(await tanya("Transkrip dan notulen yang sudah ada akan diganti dengan hasil baru. Proses ini memakan waktu lama.",
-      { judul: "Proses ulang dari audio?", ok: "Proses ulang" }))) return;
+    if (
+      mn?.hasTranscript &&
+      !(await tanya(
+        "Transkrip dan notulen yang sudah ada akan diganti dengan hasil baru. Proses ini memakan waktu lama.",
+        { judul: "Proses ulang dari audio?", ok: "Proses ulang" },
+      ))
+    )
+      return;
     const body = {};
     if (nv.numSpeakers) body.numSpeakers = Number(nv.numSpeakers);
     if (nv.pilih.whisper) body.whisperModel = nv.pilih.whisper;
@@ -1440,94 +1842,162 @@
     if (nv.tanyaDulu) body.summarize = false;
     try {
       await api(`/meetings/${encodeURIComponent(nv.meetingId)}/process`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
       beritahu("Audio dikirim ke antrean pemrosesan AI.");
       await muatUlang();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvBatal() {
     if (nv.membatalkan) return;
-    if (!(await tanya("Proses berhenti dalam beberapa detik. Jika transkrip sudah selesai dibuat, transkrip itu "
-      + "tetap disimpan. Hasil dari proses sebelumnya tidak berubah.",
-      { judul: "Batalkan proses?", ok: "Batalkan proses", batal: "Tidak", jenis: "bahaya" }))) return;
+    if (
+      !(await tanya(
+        "Proses berhenti dalam beberapa detik. Jika transkrip sudah selesai dibuat, transkrip itu " +
+          "tetap disimpan. Hasil dari proses sebelumnya tidak berubah.",
+        {
+          judul: "Batalkan proses?",
+          ok: "Batalkan proses",
+          batal: "Tidak",
+          jenis: "bahaya",
+        },
+      ))
+    )
+      return;
     nv.membatalkan = true;
     perbaruiProses();
     try {
-      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/cancel`, { method: "POST" });
+      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/cancel`, {
+        method: "POST",
+      });
       if (!nv.pollTimer) mulaiPolling();
     } catch (err) {
       nv.membatalkan = false;
       perbaruiProses();
       // Proses ternyata sudah selesai/berhenti lebih dulu: tampilkan keadaan terbaru.
-      if (err.status === 409) { await muatUlang(); return; }
+      if (err.status === 409) {
+        await muatUlang();
+        return;
+      }
       gagal(err.message);
     }
   }
 
   async function nvSimpanNama(diam = false) {
     const speakers = {};
-    document.querySelectorAll("[data-spk]").forEach((inp) => { speakers[inp.dataset.spk] = inp.value.trim(); });
+    document.querySelectorAll("[data-spk]").forEach((inp) => {
+      speakers[inp.dataset.spk] = inp.value.trim();
+    });
     try {
-      const r = await api(`/meetings/${encodeURIComponent(nv.meetingId)}/speakers`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ speakers }),
-      });
+      const r = await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/speakers`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ speakers }),
+        },
+      );
       nv.data.minutes.speakers = r.speakers;
-      if (!diam) { beritahu("Nama pembicara disimpan."); render(); }
+      if (!diam) {
+        beritahu("Nama pembicara disimpan.");
+        render();
+      }
       return true;
-    } catch (err) { gagal(err.message); return false; }
+    } catch (err) {
+      gagal(err.message);
+      return false;
+    }
   }
 
   async function nvBuatUlang() {
     const mn = nv.data?.minutes;
-    if (mn?.hasMinutes && !(await tanya("Notulen yang ada, termasuk hasil suntingan, akan diganti dengan draf baru dari AI.",
-      { judul: "Buat ulang notulen?", ok: "Buat ulang" }))) return;
-    if (document.querySelector("[data-spk]") && !(await nvSimpanNama(true))) return;
+    if (
+      mn?.hasMinutes &&
+      !(await tanya(
+        "Notulen yang ada, termasuk hasil suntingan, akan diganti dengan draf baru dari AI.",
+        { judul: "Buat ulang notulen?", ok: "Buat ulang" },
+      ))
+    )
+      return;
+    if (document.querySelector("[data-spk]") && !(await nvSimpanNama(true)))
+      return;
     try {
       await api(`/meetings/${encodeURIComponent(nv.meetingId)}/regenerate`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(nv.pilih.llm ? { llmModel: nv.pilih.llm } : {}),
       });
       beritahu("Notulen sedang dibuat ulang oleh AI.");
       nv.tab = "notulen";
       await muatUlang();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvKlasifikasi(nilai) {
     const mn = nv.data?.minutes;
     if ((mn?.classification || "RAHASIA") === nilai) return;
-    if (nilai === "BIASA" && !(await tanya("Rapat Biasa boleh memakai Claude (layanan cloud Anthropic) untuk menyusun notulen. "
-      + "Jika model Claude dipilih, teks transkrip rapat ini dikirim ke luar server instansi. "
-      + "Pastikan rapat ini tidak membahas hal rahasia atau penting.",
-      { judul: "Jadikan rapat Biasa?", ok: "Ya, rapat Biasa" }))) return;
+    if (
+      nilai === "BIASA" &&
+      !(await tanya(
+        "Rapat Biasa boleh memakai Claude (layanan cloud Anthropic) untuk menyusun notulen. " +
+          "Jika model Claude dipilih, teks transkrip rapat ini dikirim ke luar server instansi. " +
+          "Pastikan rapat ini tidak membahas hal rahasia atau penting.",
+        { judul: "Jadikan rapat Biasa?", ok: "Ya, rapat Biasa" },
+      ))
+    )
+      return;
     try {
-      const r = await api(`/meetings/${encodeURIComponent(nv.meetingId)}/classification`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classification: nilai }),
-      });
+      const r = await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/classification`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ classification: nilai }),
+        },
+      );
       if (nv.data?.minutes) {
         nv.data.minutes.classification = r.minutes.classification;
         nv.data.minutes.classificationBy = r.minutes.classificationBy;
         nv.data.minutes.classificationAt = r.minutes.classificationAt;
       }
       if (nilai === "RAHASIA" && modelCloud(nv.pilih.llm)) nv.pilih.llm = "";
-      beritahu(nilai === "BIASA" ? "Rapat ditandai Biasa." : "Rapat ditandai Rahasia/Penting: hanya model lokal.");
+      beritahu(
+        nilai === "BIASA"
+          ? "Rapat ditandai Biasa."
+          : "Rapat ditandai Rahasia/Penting: hanya model lokal.",
+      );
       render();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvHapusHasil() {
-    if (!(await tanya("Transkrip, nama pembicara, dan notulen rapat ini (termasuk hasil suntingan) akan dihapus "
-      + "permanen. File audio tidak ikut terhapus, jadi rapat masih bisa diproses ulang.",
-      { judul: "Hapus transkrip & notulen?", ok: "Hapus", jenis: "bahaya" }))) return;
+    if (
+      !(await tanya(
+        "Transkrip, nama pembicara, dan notulen rapat ini (termasuk hasil suntingan) akan dihapus " +
+          "permanen. File audio tidak ikut terhapus, jadi rapat masih bisa diproses ulang.",
+        { judul: "Hapus transkrip & notulen?", ok: "Hapus", jenis: "bahaya" },
+      ))
+    )
+      return;
     try {
-      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/minutes`, { method: "DELETE" });
+      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/minutes`, {
+        method: "DELETE",
+      });
       nv.editing = false;
       nv.tab = "transkrip";
       beritahu("Transkrip dan notulen dihapus.");
       await muatUlang();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   /* ---------- Browser Microphone Recording ---------- */
@@ -1537,14 +2007,24 @@
     if (!sel || (sel.options.length > 1 && !paksa)) return;
     try {
       let devices = await navigator.mediaDevices.enumerateDevices();
-      if (paksa && devices.filter((d) => d.kind === "audioinput").every((d) => !d.label)) {
+      if (
+        paksa &&
+        devices.filter((d) => d.kind === "audioinput").every((d) => !d.label)
+      ) {
         const s = await navigator.mediaDevices.getUserMedia({ audio: true });
         s.getTracks().forEach((t) => t.stop());
         devices = await navigator.mediaDevices.enumerateDevices();
       }
       const pilih = sel.value;
-      sel.innerHTML = `<option value="">Mikrofon Bawaan (Default)</option>` + devices.filter((d) => d.kind === "audioinput" && d.deviceId !== "default")
-        .map((d, i) => `<option value="${e(d.deviceId)}">${e(d.label || `Mikrofon ${i + 1}`)}</option>`).join("");
+      sel.innerHTML =
+        `<option value="">Mikrofon Bawaan (Default)</option>` +
+        devices
+          .filter((d) => d.kind === "audioinput" && d.deviceId !== "default")
+          .map(
+            (d, i) =>
+              `<option value="${e(d.deviceId)}">${e(d.label || `Mikrofon ${i + 1}`)}</option>`,
+          )
+          .join("");
       sel.value = pilih;
       sel.title = sel.options[sel.selectedIndex]?.text || "";
     } catch (err) {
@@ -1553,16 +2033,26 @@
   }
 
   function pesanMic(err) {
-    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+    if (
+      err &&
+      (err.name === "NotAllowedError" || err.name === "SecurityError")
+    ) {
       return "Izin mikrofon ditolak. Izinkan akses mikrofon untuk situs ini di pengaturan browser, lalu coba lagi.";
     }
-    if (err && err.name === "NotFoundError") return "Mikrofon tidak ditemukan. Pastikan mikrofon terpasang.";
-    if (err && err.name === "NotReadableError") return "Mikrofon sedang dipakai aplikasi lain (mis. Zoom). Tutup aplikasi tersebut lalu coba lagi.";
+    if (err && err.name === "NotFoundError")
+      return "Mikrofon tidak ditemukan. Pastikan mikrofon terpasang.";
+    if (err && err.name === "NotReadableError")
+      return "Mikrofon sedang dipakai aplikasi lain (mis. Zoom). Tutup aplikasi tersebut lalu coba lagi.";
     return `Gagal mengakses mikrofon: ${err?.message || err}`;
   }
 
   function pilihMime() {
-    const kandidat = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+    const kandidat = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4",
+    ];
     return kandidat.find((m) => MediaRecorder.isTypeSupported(m)) || "";
   }
 
@@ -1587,16 +2077,24 @@
     const mimeType = pilihMime();
     let sesi;
     try {
-      sesi = await api(`/meetings/${encodeURIComponent(nv.meetingId)}/recordings`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mimeType: mimeType || "audio/webm" }),
-      });
+      sesi = await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/recordings`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mimeType: mimeType || "audio/webm" }),
+        },
+      );
     } catch (err) {
       stream.getTracks().forEach((t) => t.stop());
       gagal(err.message);
       return;
     }
 
-    const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
+    const recorder = new MediaRecorder(stream, {
+      ...(mimeType ? { mimeType } : {}),
+      audioBitsPerSecond: 32000,
+    });
     const r = {
       fileId: sesi.file.id,
       stream,
@@ -1625,11 +2123,18 @@
       r.stopped = true;
       kirimAntrean();
     };
-    recorder.onerror = (ev) => gagal(`Perekam berhenti karena error: ${ev.error?.message || "tidak diketahui"}`, "Perekaman berhenti");
+    recorder.onerror = (ev) =>
+      gagal(
+        `Perekam berhenti karena error: ${ev.error?.message || "tidak diketahui"}`,
+        "Perekaman berhenti",
+      );
     stream.getAudioTracks()[0].onended = () => {
       if (!r.stopped) {
         nvRekamSelesai(true);
-        gagal("Rekaman dihentikan. Bagian yang sudah terekam tetap disimpan.", "Mikrofon terputus");
+        gagal(
+          "Rekaman dihentikan. Bagian yang sudah terekam tetap disimpan.",
+          "Mikrofon terputus",
+        );
       }
     };
 
@@ -1637,7 +2142,13 @@
     pasangMeter(r);
     pasangWakeLock(r);
     window.addEventListener("beforeunload", cegahKeluar);
-    try { window.parent && window.parent !== window && window.parent.addEventListener("beforeunload", cegahKeluar); } catch { /* cross-origin */ }
+    try {
+      window.parent &&
+        window.parent !== window &&
+        window.parent.addEventListener("beforeunload", cegahKeluar);
+    } catch {
+      /* cross-origin */
+    }
     render();
     r.timer = setInterval(perbaruiInfoRekam, 500);
   }
@@ -1665,14 +2176,24 @@
   async function nvRekamSelesai(tanpaKonfirmasi = false) {
     const r = nv.rec;
     if (!r || r.recorder.state === "inactive") return;
-    if (!tanpaKonfirmasi && !(await tanya("Bagian rekaman yang tersisa akan dikirim ke server.",
-      { judul: "Selesai merekam?", ok: "Selesai", batal: "Lanjut merekam" }))) return;
+    if (
+      !tanpaKonfirmasi &&
+      !(await tanya("Bagian rekaman yang tersisa akan dikirim ke server.", {
+        judul: "Selesai merekam?",
+        ok: "Selesai",
+        batal: "Lanjut merekam",
+      }))
+    )
+      return;
     if (r.recorder.state === "inactive") return;
     if (!r.paused) r.elapsedMs += Date.now() - r.startedAt;
     r.paused = false;
     r.recorder.stop();
     r.stream.getTracks().forEach((t) => t.stop());
-    ["nvBtnPause", "nvBtnStop"].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = true; });
+    ["nvBtnPause", "nvBtnStop"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = true;
+    });
   }
 
   async function kirimAntrean() {
@@ -1683,16 +2204,32 @@
       while (r.queue.length) {
         const c = r.queue[0];
         try {
-          const res = await fetch(`${API}/meetings/${encodeURIComponent(nv.meetingId)}/recordings/${encodeURIComponent(r.fileId)}/chunks/${c.seq}`, {
-            method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream" }, body: c.blob,
-          });
+          const res = await fetch(
+            `${API}/meetings/${encodeURIComponent(nv.meetingId)}/recordings/${encodeURIComponent(r.fileId)}/chunks/${c.seq}`,
+            {
+              method: "PUT",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/octet-stream" },
+              body: c.blob,
+            },
+          );
           let data = null;
-          try { data = await res.json(); } catch { data = null; }
+          try {
+            data = await res.json();
+          } catch {
+            data = null;
+          }
           if (res.ok || (res.status === 409 && data?.expectedSeq > c.seq)) {
             r.queue.shift();
             r.gagalBeruntun = 0;
-          } else if (res.status === 401 || res.status === 403 || res.status === 404) {
-            r.errorTetap = data?.error || "Sesi berakhir atau rapat tidak ditemukan. Rekaman tidak bisa dikirim.";
+          } else if (
+            res.status === 401 ||
+            res.status === 403 ||
+            res.status === 404
+          ) {
+            r.errorTetap =
+              data?.error ||
+              "Sesi berakhir atau rapat tidak ditemukan. Rekaman tidak bisa dikirim.";
             break;
           } else {
             throw new Error(data?.error || `kode ${res.status}`);
@@ -1701,21 +2238,32 @@
           r.gagalBeruntun++;
           r.errorTerakhir = err.message;
           perbaruiInfoRekam();
-          await new Promise((ok) => setTimeout(ok, Math.min(30000, 2000 * r.gagalBeruntun)));
+          await new Promise((ok) =>
+            setTimeout(ok, Math.min(30000, 2000 * r.gagalBeruntun)),
+          );
         }
         perbaruiInfoRekam();
       }
     } finally {
       r.sending = false;
     }
-    if (r.stopped && !r.queue.length && !r.errorTetap) await selesaikanRekaman(r);
-    else if (r.errorTetap) { perbaruiInfoRekam(); gagal(r.errorTetap, "Rekaman tidak bisa dikirim"); }
+    if (r.stopped && !r.queue.length && !r.errorTetap)
+      await selesaikanRekaman(r);
+    else if (r.errorTetap) {
+      perbaruiInfoRekam();
+      gagal(r.errorTetap, "Rekaman tidak bisa dikirim");
+    }
   }
 
   async function selesaikanRekaman(r) {
     try {
-      await api(`/meetings/${encodeURIComponent(nv.meetingId)}/recordings/${encodeURIComponent(r.fileId)}/finish`, { method: "POST" });
-    } catch { /* file tetap bisa diproses */ }
+      await api(
+        `/meetings/${encodeURIComponent(nv.meetingId)}/recordings/${encodeURIComponent(r.fileId)}/finish`,
+        { method: "POST" },
+      );
+    } catch {
+      /* file tetap bisa diproses */
+    }
     lepasPerekam(r);
     beritahu("Rekaman tersimpan di server.");
     await muatUlang();
@@ -1724,11 +2272,24 @@
   function lepasPerekam(r) {
     clearInterval(r.timer);
     if (r.raf) cancelAnimationFrame(r.raf);
-    try { r.audioCtx && r.audioCtx.close(); } catch { /* ignore */ }
-    try { r.wakeLock && r.wakeLock.release(); } catch { /* ignore */ }
+    try {
+      r.audioCtx && r.audioCtx.close();
+    } catch {
+      /* ignore */
+    }
+    try {
+      r.wakeLock && r.wakeLock.release();
+    } catch {
+      /* ignore */
+    }
     document.removeEventListener("visibilitychange", r.onVisible);
     window.removeEventListener("beforeunload", cegahKeluar);
-    try { window.parent && window.parent.removeEventListener("beforeunload", cegahKeluar); } catch { /* ignore */ }
+    try {
+      window.parent &&
+        window.parent.removeEventListener("beforeunload", cegahKeluar);
+    } catch {
+      /* ignore */
+    }
     nv.rec = null;
   }
 
@@ -1757,33 +2318,47 @@
         const el = document.getElementById("nvLevel");
         if (el) {
           el.style.width = `${Math.round((r.paused ? 0 : level) * 100)}%`;
-          el.style.background = level > 0.85 ? "#dc2626" : level > 0.5 ? "#f59e0b" : "#16a34a";
+          el.style.background =
+            level > 0.85 ? "#dc2626" : level > 0.5 ? "#f59e0b" : "#16a34a";
         }
         r.raf = requestAnimationFrame(loop);
       };
       loop();
-    } catch { /* meter opsional */ }
+    } catch {
+      /* meter opsional */
+    }
   }
 
   async function pasangWakeLock(r) {
     if (!("wakeLock" in navigator)) return;
     const minta = async () => {
-      try { r.wakeLock = await navigator.wakeLock.request("screen"); } catch { /* ditolak browser */ }
+      try {
+        r.wakeLock = await navigator.wakeLock.request("screen");
+      } catch {
+        /* ditolak browser */
+      }
     };
     await minta();
-    r.onVisible = () => { if (document.visibilityState === "visible" && nv.rec === r) minta(); };
+    r.onVisible = () => {
+      if (document.visibilityState === "visible" && nv.rec === r) minta();
+    };
     document.addEventListener("visibilitychange", r.onVisible);
   }
 
   function perbaruiInfoRekam() {
     const r = nv.rec;
     if (!r) return;
-    const ms = r.elapsedMs + (r.paused || r.stopped ? 0 : Date.now() - r.startedAt);
+    const ms =
+      r.elapsedMs + (r.paused || r.stopped ? 0 : Date.now() - r.startedAt);
     const t = document.getElementById("nvTimer");
     if (t) t.textContent = jam(ms / 1000);
     const s = document.getElementById("nvRecState");
     if (s) {
-      s.innerHTML = r.stopped ? "Mengirim sisa rekaman…" : r.paused ? "Dijeda" : `<span class="nv-record-dot" style="display:inline-block;background:#ef4444;width:8px;height:8px;margin-right:4px;"></span> Merekam`;
+      s.innerHTML = r.stopped
+        ? "Mengirim sisa rekaman…"
+        : r.paused
+          ? "Dijeda"
+          : `<span class="nv-record-dot" style="display:inline-block;background:#ef4444;width:8px;height:8px;margin-right:4px;"></span> Merekam`;
     }
   }
 
@@ -1795,7 +2370,13 @@
 
   /* ---------- Mode Perekam Ruangan (Hardware / Mini PC Ruangan) ---------- */
 
-  const rekamState = { data: null, error: "", timer: null, kode: null, selectedRoom: "" };
+  const rekamState = {
+    data: null,
+    error: "",
+    timer: null,
+    kode: null,
+    selectedRoom: "",
+  };
 
   async function nvBukaPerekam() {
     if (nv.editing && !(await tanyaTinggalkan())) return;
@@ -1821,18 +2402,24 @@
 
   function htmlOpsiRuangan() {
     const rooms = rekamState.data?.rooms;
-    if (!rooms) return `<div class="nv-room-picker-empty">Memuat ruangan…</div>`;
-    if (!rooms.length) return `<div class="nv-room-picker-empty">Belum ada daftar ruangan</div>`;
+    if (!rooms)
+      return `<div class="nv-room-picker-empty">Memuat ruangan…</div>`;
+    if (!rooms.length)
+      return `<div class="nv-room-picker-empty">Belum ada daftar ruangan</div>`;
     const cur = rekamState.selectedRoom || "";
-    return `<button type="button" role="option" aria-selected="${!cur}" class="nv-room-picker-opt is-reset ${!cur ? "selected" : ""}" data-room="" onclick="nvPilihRuangPerekam(this.dataset.room)">
+    return (
+      `<button type="button" role="option" aria-selected="${!cur}" class="nv-room-picker-opt is-reset ${!cur ? "selected" : ""}" data-room="" onclick="nvPilihRuangPerekam(this.dataset.room)">
         <span>Pilih ruangan…</span>${!cur ? SVGS.check : ""}
       </button>` +
-      rooms.map((r) => {
-        const aktif = cur === r;
-        return `<button type="button" role="option" aria-selected="${aktif}" class="nv-room-picker-opt ${aktif ? "selected" : ""}" data-room="${e(r)}" onclick="nvPilihRuangPerekam(this.dataset.room)">
+      rooms
+        .map((r) => {
+          const aktif = cur === r;
+          return `<button type="button" role="option" aria-selected="${aktif}" class="nv-room-picker-opt ${aktif ? "selected" : ""}" data-room="${e(r)}" onclick="nvPilihRuangPerekam(this.dataset.room)">
           <span>${e(r)}</span>${aktif ? SVGS.check : ""}
         </button>`;
-      }).join("");
+        })
+        .join("")
+    );
   }
 
   function sinkronkanPilihanRuang() {
@@ -1841,13 +2428,18 @@
     const btn = document.getElementById("nvRoomPickerBtn");
     const menu = document.getElementById("nvRoomPickerMenu");
     const rooms = rekamState.data?.rooms || [];
-    if (rekamState.selectedRoom && rooms.length && !rooms.includes(rekamState.selectedRoom)) {
+    if (
+      rekamState.selectedRoom &&
+      rooms.length &&
+      !rooms.includes(rekamState.selectedRoom)
+    ) {
       rekamState.selectedRoom = "";
     }
     const cur = rekamState.selectedRoom || "";
     if (inp) inp.value = cur;
     if (lbl) {
-      lbl.textContent = cur || (rekamState.data ? "Pilih ruangan…" : "Memuat ruangan…");
+      lbl.textContent =
+        cur || (rekamState.data ? "Pilih ruangan…" : "Memuat ruangan…");
       lbl.classList.toggle("is-placeholder", !cur);
     }
     if (btn) btn.disabled = !rekamState.data;
@@ -1958,26 +2550,30 @@
   }
 
   function htmlDaftarPerekam() {
-    if (rekamState.error) return `<div class="nv-alert-box nv-alert-err">${e(rekamState.error)}</div>`;
+    if (rekamState.error)
+      return `<div class="nv-alert-box nv-alert-err">${e(rekamState.error)}</div>`;
     const d = rekamState.data;
-    if (!d) return `<p style="color:#64748b;font-size:13px;">Memuat data perangkat…</p>`;
-    const baris = d.perangkat.map((p) => {
-      const st = p.status || {};
-      let badge;
-      if (!p.terpasang) {
-        badge = p.kodeBerlakuSampai && new Date(p.kodeBerlakuSampai) > new Date()
-          ? `<span class="nv-status-tag nv-status-draft">Menunggu kode</span>`
-          : `<span class="nv-status-tag nv-status-failed">Kode kedaluwarsa</span>`;
-      } else if (!p.online) {
-        badge = `<span class="nv-status-tag nv-status-failed">Offline</span>`;
-      } else if (st.state === "merekam") {
-        badge = `<span class="nv-status-tag nv-status-failed">● Merekam</span>`;
-      } else if (st.state === "mengirim") {
-        badge = `<span class="nv-status-tag nv-status-proc">Mengirim audio</span>`;
-      } else {
-        badge = `<span class="nv-status-tag nv-status-done">Siap</span>`;
-      }
-      return `
+    if (!d)
+      return `<p style="color:#64748b;font-size:13px;">Memuat data perangkat…</p>`;
+    const baris = d.perangkat
+      .map((p) => {
+        const st = p.status || {};
+        let badge;
+        if (!p.terpasang) {
+          badge =
+            p.kodeBerlakuSampai && new Date(p.kodeBerlakuSampai) > new Date()
+              ? `<span class="nv-status-tag nv-status-draft">Menunggu kode</span>`
+              : `<span class="nv-status-tag nv-status-failed">Kode kedaluwarsa</span>`;
+        } else if (!p.online) {
+          badge = `<span class="nv-status-tag nv-status-failed">Offline</span>`;
+        } else if (st.state === "merekam") {
+          badge = `<span class="nv-status-tag nv-status-failed">● Merekam</span>`;
+        } else if (st.state === "mengirim") {
+          badge = `<span class="nv-status-tag nv-status-proc">Mengirim audio</span>`;
+        } else {
+          badge = `<span class="nv-status-tag nv-status-done">Siap</span>`;
+        }
+        return `
         <div class="nv-file-row nv-perekam-device-row">
           <div class="nv-perekam-device-info">
             <div class="nv-perekam-device-head">
@@ -1994,69 +2590,166 @@
           </div>
         </div>
       `;
-    }).join("");
+      })
+      .join("");
 
-    return baris || `<p style="color:#64748b;font-size:13px;">Belum ada perangkat perekam yang terhubung.</p>`;
+    return (
+      baris ||
+      `<p style="color:#64748b;font-size:13px;">Belum ada perangkat perekam yang terhubung.</p>`
+    );
   }
 
   async function nvBuatKode() {
     const roomName = document.getElementById("nvRecRoom")?.value;
-    if (!roomName) { info("Pilih ruangan untuk perangkat perekam ini terlebih dulu.", "Ruangan belum dipilih"); return; }
+    if (!roomName) {
+      info(
+        "Pilih ruangan untuk perangkat perekam ini terlebih dulu.",
+        "Ruangan belum dipilih",
+      );
+      return;
+    }
     const label = document.getElementById("nvRecLabel")?.value.trim();
     try {
       const r = await api("/perekam", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roomName, label }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomName, label }),
       });
       rekamState.kode = { ...r, ruang: roomName };
       document.getElementById("nvRecKode").innerHTML = htmlKode();
       muatPerekam();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvKodeUlang(id) {
-    if (!(await tanya("Perangkat yang sekarang terpasang akan terputus sampai kode baru dimasukkan di perangkat itu.",
-      { judul: "Buat kode pemasangan baru?", ok: "Buat kode baru" }))) return;
+    if (
+      !(await tanya(
+        "Perangkat yang sekarang terpasang akan terputus sampai kode baru dimasukkan di perangkat itu.",
+        { judul: "Buat kode pemasangan baru?", ok: "Buat kode baru" },
+      ))
+    )
+      return;
     try {
-      const r = await api(`/perekam/${encodeURIComponent(id)}/kode`, { method: "POST" });
+      const r = await api(`/perekam/${encodeURIComponent(id)}/kode`, {
+        method: "POST",
+      });
       const p = rekamState.data?.perangkat.find((x) => x.id === id);
       rekamState.kode = { ...r, ruang: p?.ruang };
       document.getElementById("nvRecKode").innerHTML = htmlKode();
       muatPerekam();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvCabutPerekam(id) {
-    if (!(await tanya("Perangkat langsung berhenti bisa merekam, dan rapat di ruangan itu tidak lagi terekam otomatis.",
-      { judul: "Cabut perangkat perekam?", ok: "Cabut", jenis: "bahaya" }))) return;
+    if (
+      !(await tanya(
+        "Perangkat langsung berhenti bisa merekam, dan rapat di ruangan itu tidak lagi terekam otomatis.",
+        { judul: "Cabut perangkat perekam?", ok: "Cabut", jenis: "bahaya" },
+      ))
+    )
+      return;
     try {
       await api(`/perekam/${encodeURIComponent(id)}`, { method: "DELETE" });
       beritahu("Perangkat perekam dicabut.");
       muatPerekam();
-    } catch (err) { gagal(err.message); }
+    } catch (err) {
+      gagal(err.message);
+    }
   }
 
   async function nvMasukUlang() {
-    const kunci = ["isAuthenticated", "currentUser", "dashboard_isAuthenticated", "dashboard_currentUser",
-      "booking_isAuthenticated", "booking_currentUser"];
-    try { await fetch("/api/dashboard/logout", { method: "POST", credentials: "same-origin" }); } catch { /* ignore */ }
+    const kunci = [
+      "isAuthenticated",
+      "currentUser",
+      "dashboard_isAuthenticated",
+      "dashboard_currentUser",
+      "booking_isAuthenticated",
+      "booking_currentUser",
+    ];
+    try {
+      await fetch("/api/dashboard/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } catch {
+      /* ignore */
+    }
     [window, window.parent, window.top].forEach((w) => {
       kunci.forEach((k) => {
-        try { w?.sessionStorage?.removeItem(k); } catch { /* ignore */ }
-        try { w?.localStorage?.removeItem(k); } catch { /* ignore */ }
+        try {
+          w?.sessionStorage?.removeItem(k);
+        } catch {
+          /* ignore */
+        }
+        try {
+          w?.localStorage?.removeItem(k);
+        } catch {
+          /* ignore */
+        }
       });
     });
     const tujuan = "/login?portal=dashboard&logout=true";
-    try { window.top.location.href = tujuan; } catch { window.location.href = tujuan; }
+    try {
+      window.top.location.href = tujuan;
+    } catch {
+      window.location.href = tujuan;
+    }
+  }
+
+  function nvBukaQrNotulen() {
+    if (!nv.meetingId) return;
+    if (typeof window.openNotulenQRModal === "function") {
+      window.openNotulenQRModal(nv.meetingId, nv.data?.meeting || null);
+    }
   }
 
   /* ---------- Global Exports ---------- */
   Object.assign(window, {
-    openNotulen, closeNotulen, nvBukaPilihFile, nvUnggah, nvPutar, nvHapusFile, nvHapusHasil, nvProses, nvBatal, nvSimpanNama, nvBuatUlang,
-    nvMasukUlang, nvBukaPerekam, nvTutupPerekam, nvToggleRoomMenu, nvPilihRuangPerekam, nvBuatKode, nvKodeUlang, nvCabutPerekam,
-    nvTab, nvPilihModel, nvGantiNumSpk, nvGantiTanyaDulu, nvGunakanModelRingan, nvToggleModelConfig, nvCariTranskrip,
-    nvToggleExportMenu, nvCloseExportMenu, nvKlasifikasi, nvInfo,
-    nvEdit, nvBatalEdit, nvSimpanNotulen, nvUnduhMd, nvUnduhTranskrip, nvCetak, nvMuatMic,
-    nvRekamMulai, nvRekamJeda, nvRekamSelesai,
+    openNotulen,
+    closeNotulen,
+    nvBukaQrNotulen,
+    nvBukaPilihFile,
+    nvUnggah,
+    nvPutar,
+    nvHapusFile,
+    nvHapusHasil,
+    nvProses,
+    nvBatal,
+    nvSimpanNama,
+    nvBuatUlang,
+    nvMasukUlang,
+    nvBukaPerekam,
+    nvTutupPerekam,
+    nvToggleRoomMenu,
+    nvPilihRuangPerekam,
+    nvBuatKode,
+    nvKodeUlang,
+    nvCabutPerekam,
+    nvTab,
+    nvPilihModel,
+    nvGantiNumSpk,
+    nvGantiTanyaDulu,
+    nvGunakanModelRingan,
+    nvToggleModelConfig,
+    nvCariTranskrip,
+    nvToggleExportMenu,
+    nvCloseExportMenu,
+    nvKlasifikasi,
+    nvInfo,
+    nvEdit,
+    nvBatalEdit,
+    nvSimpanNotulen,
+    nvUnduhMd,
+    nvUnduhTranskrip,
+    nvCetak,
+    nvMuatMic,
+    nvRekamMulai,
+    nvRekamJeda,
+    nvRekamSelesai,
   });
 
   document.addEventListener("keydown", (ev) => {
@@ -2065,8 +2758,12 @@
       closeAllFloatingMenus();
       return;
     }
-    if (ev.key === "Escape" && nv.meetingId && !document.querySelector(".nv-dlg")
-      && !document.getElementById("modal")?.classList.contains("show")) {
+    if (
+      ev.key === "Escape" &&
+      nv.meetingId &&
+      !document.querySelector(".nv-dlg") &&
+      !document.getElementById("modal")?.classList.contains("show")
+    ) {
       closeNotulen();
     }
   });

@@ -1,11 +1,18 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import DisplayPage from "./pages/DisplayPage";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import BookingPage from "./pages/BookingPage";
 import BookingHistoryPage from "./pages/BookingHistoryPage";
 import MeetingPassPage from "./pages/MeetingPassPage";
+import NotulenAiPage from "./pages/NotulenAiPage";
 import UserDashboardPage from "./pages/UserDashboardPage";
 
 const ProtectedRoute = ({ children }) => {
@@ -82,7 +89,8 @@ const DashboardRoute = ({ children }) => {
 
   const role = (currentUser?.role || "").trim().toLowerCase();
   const uname = (currentUser?.username || "").trim().toLowerCase();
-  const isRegularUserRole = !role || role === "user" || role === "staff" || role === "pegawai";
+  const isRegularUserRole =
+    !role || role === "user" || role === "staff" || role === "pegawai";
   const isAdminOrPimpinan =
     !isRegularUserRole ||
     role.includes("admin") ||
@@ -125,24 +133,38 @@ const DashboardRoute = ({ children }) => {
 
 function DialogKeyboardSupport() {
   useEffect(() => {
-    const selector = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
+    const selector =
+      '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
     let activeDialog = null;
     let returnFocus = null;
-    const getFocusable = (dialog) => [...dialog.querySelectorAll(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )].filter((element) => element.getClientRects().length > 0);
+    const getFocusable = (dialog) =>
+      [
+        ...dialog.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => element.getClientRects().length > 0);
 
     const syncDialog = () => {
-      const nextDialog = [...document.querySelectorAll(selector)].find((dialog) => dialog.getClientRects().length > 0) || null;
+      const nextDialog =
+        [...document.querySelectorAll(selector)].find(
+          (dialog) => dialog.getClientRects().length > 0,
+        ) || null;
       if (nextDialog === activeDialog) return;
-      if (activeDialog && returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus();
+      if (
+        activeDialog &&
+        returnFocus instanceof HTMLElement &&
+        returnFocus.isConnected
+      )
+        returnFocus.focus();
       activeDialog = nextDialog;
       returnFocus = activeDialog ? document.activeElement : null;
       if (activeDialog) {
         const dialogToFocus = activeDialog;
-        if (!dialogToFocus.hasAttribute("tabindex")) dialogToFocus.setAttribute("tabindex", "-1");
+        if (!dialogToFocus.hasAttribute("tabindex"))
+          dialogToFocus.setAttribute("tabindex", "-1");
         requestAnimationFrame(() => {
-          if (dialogToFocus.isConnected) (getFocusable(dialogToFocus)[0] || dialogToFocus).focus();
+          if (dialogToFocus.isConnected)
+            (getFocusable(dialogToFocus)[0] || dialogToFocus).focus();
         });
       }
     };
@@ -150,7 +172,9 @@ function DialogKeyboardSupport() {
     const onKeyDown = (event) => {
       if (!activeDialog?.isConnected) return;
       if (event.key === "Escape") {
-        const closeButton = activeDialog.querySelector('button[aria-label="Tutup"], button[aria-label="Tutup Modal"], button[title="Tutup"]');
+        const closeButton = activeDialog.querySelector(
+          'button[aria-label="Tutup"], button[aria-label="Tutup Modal"], button[title="Tutup"]',
+        );
         closeButton?.click();
         return;
       }
@@ -173,7 +197,12 @@ function DialogKeyboardSupport() {
     };
 
     const observer = new MutationObserver(syncDialog);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-modal"] });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "aria-modal"],
+    });
     document.addEventListener("keydown", onKeyDown);
     syncDialog();
     return () => {
@@ -205,6 +234,24 @@ export default function App() {
         {/* Halaman Khusus Pass Rapat & Presensi QR (Bisa diakses dari HP scan QR tanpa login) */}
         <Route path="/meeting/:id" element={<MeetingPassPage />} />
         <Route path="/m/:id" element={<MeetingPassPage />} />
+
+        {/* Halaman Khusus Tools Notulen AI via Scan QR / Barcode (Wajib Login Akun) */}
+        <Route
+          path="/meeting/:id/notulen"
+          element={
+            <ProtectedRoute>
+              <NotulenAiPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notulen/:id"
+          element={
+            <ProtectedRoute>
+              <NotulenAiPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Halaman Login */}
         <Route path="/login" element={<LoginPage />} />

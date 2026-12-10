@@ -81,8 +81,10 @@ function getRoleGroup(user) {
 function can(action, user) {
   const u =
     user || (typeof getCurrentUser === "function" ? getCurrentUser() : null);
-  const customRole = (state.roles || []).find((role) =>
-    String(role.name).toLowerCase() === String(u?.role || "").toLowerCase() && !role.isSystem,
+  const customRole = (state.roles || []).find(
+    (role) =>
+      String(role.name).toLowerCase() === String(u?.role || "").toLowerCase() &&
+      !role.isSystem,
   );
   if (customRole) return (customRole.permissions || []).includes(action);
   const allowed = PERMISSIONS[action] || [];
@@ -206,13 +208,29 @@ function getAppStorage() {
   window.localStorage,
   window.sessionStorage,
   getAppStorage(),
-  (() => { try { return window.parent.localStorage; } catch (e) { return null; } })(),
-  (() => { try { return window.parent.sessionStorage; } catch (e) { return null; } })(),
+  (() => {
+    try {
+      return window.parent.localStorage;
+    } catch (e) {
+      return null;
+    }
+  })(),
+  (() => {
+    try {
+      return window.parent.sessionStorage;
+    } catch (e) {
+      return null;
+    }
+  })(),
 ].forEach((storage) => {
   if (!storage) return;
-  ["savedAccounts", "dashboard_savedAccounts", "booking_savedAccounts"].forEach((key) => {
-    try { storage.removeItem(key); } catch (e) {}
-  });
+  ["savedAccounts", "dashboard_savedAccounts", "booking_savedAccounts"].forEach(
+    (key) => {
+      try {
+        storage.removeItem(key);
+      } catch (e) {}
+    },
+  );
 });
 
 function isDummyMeeting(m) {
@@ -671,7 +689,9 @@ function layout(content) {
   let currentUser = getCurrentUser();
   const initial = currentUser.name
     ? currentUser.name.charAt(0).toUpperCase()
-    : (currentUser.username ? currentUser.username.charAt(0).toUpperCase() : "A");
+    : currentUser.username
+      ? currentUser.username.charAt(0).toUpperCase()
+      : "A";
 
   return `<div class="app-shell">
     <!-- Header Mobile Bar (Hanya tampil pada viewport <= 900px) -->
@@ -790,11 +810,12 @@ function getNotifications() {
     const room = (n.room || "").trim().toLowerCase();
     const date = (n.date || "").trim();
     const startTime = (n.time || "").split("-")[0].trim();
-    const key = n.type === "MEETING_REVIEW"
-      ? `review_${mid}_${n.createdAt}`
-      : mid
-        ? `meeting_${mid}`
-        : `slot_${room}_${date}_${startTime}`;
+    const key =
+      n.type === "MEETING_REVIEW"
+        ? `review_${mid}_${n.createdAt}`
+        : mid
+          ? `meeting_${mid}`
+          : `slot_${room}_${date}_${startTime}`;
 
     if (!seenKeys.has(key)) {
       seenKeys.add(key);
@@ -816,10 +837,12 @@ function getNotifications() {
       if (!n.meetingId) return true;
       const nid = String(n.meetingId);
       if (validMeetingIds.has(nid)) return true;
-      return state.meetings.some((m) =>
-        (m.room || "").trim().toLowerCase() === (n.room || "").trim().toLowerCase() &&
-        (m.date || "").trim() === (n.date || "").trim() &&
-        (n.time || "").includes(m.start || "")
+      return state.meetings.some(
+        (m) =>
+          (m.room || "").trim().toLowerCase() ===
+            (n.room || "").trim().toLowerCase() &&
+          (m.date || "").trim() === (n.date || "").trim() &&
+          (n.time || "").includes(m.start || ""),
       );
     });
     if (notifs.length !== beforeCount) changed = true;
@@ -838,7 +861,11 @@ function getNotifications() {
       const existing = notifs.find((n) => {
         if (n.type === "MEETING_REVIEW") return false;
         const nidStr = String(n.meetingId || n.id || "");
-        if (nidStr && (nidStr === midStr || (origIdStr && nidStr === origIdStr))) return true;
+        if (
+          nidStr &&
+          (nidStr === midStr || (origIdStr && nidStr === origIdStr))
+        )
+          return true;
         const nRoom = (n.room || "").trim().toLowerCase();
         const nDate = (n.date || "").trim();
         const nTime = (n.time || "").trim();
@@ -908,8 +935,7 @@ function getNotifications() {
         const reviewText = review.comment || review.text || "";
         const submittedAt = review.submittedAt || new Date().toISOString();
         const existingRevNotif = notifs.find(
-          (n) =>
-            n.type === "MEETING_REVIEW" && String(n.meetingId) === midStr,
+          (n) => n.type === "MEETING_REVIEW" && String(n.meetingId) === midStr,
         );
         if (!existingRevNotif) {
           notifs.unshift({
@@ -926,7 +952,14 @@ function getNotifications() {
             review: reviewText,
             comment: reviewText,
             status: "Ulasan Baru",
-            targetRoles: ["Admin", "Administrator", "Pimpinan", "Approval", "Approval 1", "Approval 2"],
+            targetRoles: [
+              "Admin",
+              "Administrator",
+              "Pimpinan",
+              "Approval",
+              "Approval 1",
+              "Approval 2",
+            ],
             createdAt: submittedAt,
             readBy: [],
           });
@@ -938,9 +971,17 @@ function getNotifications() {
           existingRevNotif.review = reviewText;
           existingRevNotif.comment = reviewText;
           existingRevNotif.rating = review.rating || 5;
-          existingRevNotif.requester = review.reviewer || m.bookedBy || m.requester || "User";
+          existingRevNotif.requester =
+            review.reviewer || m.bookedBy || m.requester || "User";
           existingRevNotif.message = `${existingRevNotif.requester} memberi rating ${existingRevNotif.rating}/5${reviewText ? `: "${reviewText}"` : "."}`;
-          existingRevNotif.targetRoles = ["Admin", "Administrator", "Pimpinan", "Approval", "Approval 1", "Approval 2"];
+          existingRevNotif.targetRoles = [
+            "Admin",
+            "Administrator",
+            "Pimpinan",
+            "Approval",
+            "Approval 1",
+            "Approval 2",
+          ];
           changed = true;
         }
       }
@@ -965,7 +1006,11 @@ function saveNotifications(notifs) {
     window.localStorage.setItem("app_notifications", json);
   } catch (e) {}
   try {
-    if (window.parent && window.parent.localStorage && window.parent !== window) {
+    if (
+      window.parent &&
+      window.parent.localStorage &&
+      window.parent !== window
+    ) {
       window.parent.localStorage.setItem("app_notifications", json);
     }
   } catch (e) {}
@@ -990,7 +1035,8 @@ function isNotifVisibleForUser(n, currentUser) {
     return (
       trLower === r ||
       (group === "admin" && trLower.includes("admin")) ||
-      (group === "pimpinan" && (trLower.includes("approval") || trLower.includes("pimpinan"))) ||
+      (group === "pimpinan" &&
+        (trLower.includes("approval") || trLower.includes("pimpinan"))) ||
       (r.includes("approval") && trLower.includes("approval"))
     );
   });
@@ -1219,7 +1265,9 @@ function openNotifFromToast(id, btn) {
 }
 
 function getDashboardNotifPanelHTML(currentUser) {
-  let notifs = getNotifications().filter((n) => isNotifVisibleForUser(n, currentUser));
+  let notifs = getNotifications().filter((n) =>
+    isNotifVisibleForUser(n, currentUser),
+  );
   const canApprove = can("approve", currentUser);
 
   // Prioritaskan yang Menunggu Persetujuan di urutan teratas, lalu urutkan waktu terbaru
@@ -1286,13 +1334,21 @@ function getDashboardNotifPanelHTML(currentUser) {
 
         const title = esc(n.title || m.title || "Booking Ruang Rapat");
         const requester = esc(
-          isReview ? n.requester || m.review?.reviewer || m.bookedBy || "User" : m.requester || m.bookedBy || "TU",
+          isReview
+            ? n.requester || m.review?.reviewer || m.bookedBy || "User"
+            : m.requester || m.bookedBy || "TU",
         );
         const roomName = esc(m.room || "Ruang Rapat");
         const dateStr = formatDate(m.date);
         const timeStr = `${m.start || "09:00"}–${m.end || "10:00"}`;
         const reviewCommentText = isReview
-          ? (n.review || n.comment || m.review?.comment || m.review?.text || "").trim()
+          ? (
+              n.review ||
+              n.comment ||
+              m.review?.comment ||
+              m.review?.text ||
+              ""
+            ).trim()
           : "";
 
         return `
@@ -1470,7 +1526,10 @@ document.addEventListener("click", (e) => {
   const mobileProfileMenu = document.getElementById("mobileProfileDropdown");
   const mobileAvatarBtn = document.querySelector(".mobile-avatar-btn");
   if (mobileProfileMenu && mobileProfileMenu.style.display === "block") {
-    if (!mobileProfileMenu.contains(e.target) && (!mobileAvatarBtn || !mobileAvatarBtn.contains(e.target))) {
+    if (
+      !mobileProfileMenu.contains(e.target) &&
+      (!mobileAvatarBtn || !mobileAvatarBtn.contains(e.target))
+    ) {
       mobileProfileMenu.style.display = "none";
     }
   }
@@ -1499,8 +1558,12 @@ function switchRole(e) {
   allWindows.forEach((win) => {
     try {
       authKeys.forEach((k) => {
-        try { win.sessionStorage?.removeItem(k); } catch (err) {}
-        try { win.localStorage?.removeItem(k); } catch (err) {}
+        try {
+          win.sessionStorage?.removeItem(k);
+        } catch (err) {}
+        try {
+          win.localStorage?.removeItem(k);
+        } catch (err) {}
       });
       win.sessionStorage?.setItem("isAddingAccount", "true");
       win.sessionStorage?.setItem("booking_isAddingAccount", "true");
@@ -1515,7 +1578,9 @@ function switchRole(e) {
     const storage = getAppStorage();
     if (storage) {
       authKeys.forEach((k) => {
-        try { storage.removeItem(k); } catch (err) {}
+        try {
+          storage.removeItem(k);
+        } catch (err) {}
       });
       storage.setItem("isAddingAccount", "true");
       storage.setItem("booking_isAddingAccount", "true");
@@ -1542,7 +1607,7 @@ function pageHead(title, desc, button = "") {
 }
 
 function dashboard() {
-    const liaUsersSolid = svgIcon(
+  const liaUsersSolid = svgIcon(
     '<path d="M 11.5 6 C 9.578125 6 8 7.578125 8 9.5 C 8 11.421875 9.578125 13 11.5 13 C 13.421875 13 15 11.421875 15 9.5 C 15 7.578125 13.421875 6 11.5 6 Z M 20.5 6 C 18.578125 6 17 7.578125 17 9.5 C 17 11.421875 18.578125 13 20.5 13 C 22.421875 13 24 11.421875 24 9.5 C 24 7.578125 22.421875 6 20.5 6 Z M 11.5 8 C 12.339844 8 13 8.660156 13 9.5 C 13 10.339844 12.339844 11 11.5 11 C 10.660156 11 10 10.339844 10 9.5 C 10 8.660156 10.660156 8 11.5 8 Z M 20.5 8 C 21.339844 8 22 8.660156 22 9.5 C 22 10.339844 21.339844 11 20.5 11 C 19.660156 11 19 10.339844 19 9.5 C 19 8.660156 19.660156 8 20.5 8 Z M 7 12 C 4.800781 12 3 13.800781 3 16 C 3 17.113281 3.476563 18.117188 4.21875 18.84375 C 2.886719 19.746094 2 21.28125 2 23 L 4 23 C 4 21.332031 5.332031 20 7 20 C 8.667969 20 10 21.332031 10 23 L 12 23 C 12 21.28125 11.113281 19.746094 9.78125 18.84375 C 10.523438 18.117188 11 17.113281 11 16 C 11 13.800781 9.199219 12 7 12 Z M 12 23 C 11.375 23.835938 11 24.886719 11 26 L 13 26 C 13 24.332031 14.332031 23 16 23 C 17.667969 23 19 24.332031 19 26 L 21 26 C 21 24.886719 20.625 23.835938 20 23 C 19.660156 22.546875 19.25 22.160156 18.78125 21.84375 C 19.523438 21.117188 20 20.113281 20 19 C 20 16.800781 18.199219 15 16 15 C 13.800781 15 12 16.800781 12 19 C 12 20.113281 12.476563 21.117188 13.21875 21.84375 C 12.75 22.160156 12.339844 22.546875 12 23 Z M 20 23 L 22 23 C 22 21.332031 23.332031 20 25 20 C 26.667969 20 28 21.332031 28 23 L 30 23 C 30 21.28125 29.113281 19.746094 27.78125 18.84375 C 28.523438 18.117188 29 17.113281 29 16 C 29 13.800781 27.199219 12 25 12 C 22.800781 12 21 13.800781 21 16 C 21 17.113281 21.476563 18.117188 22.21875 18.84375 C 20.886719 19.746094 20 21.28125 20 23 Z M 7 14 C 8.117188 14 9 14.882813 9 16 C 9 17.117188 8.117188 18 7 18 C 5.882813 18 5 17.117188 5 16 C 5 14.882813 5.882813 14 7 14 Z M 25 14 C 26.117188 14 27 14.882813 27 16 C 27 17.117188 26.117188 18 25 18 C 23.882813 18 23 17.117188 23 16 C 23 14.882813 23.882813 14 25 14 Z M 16 17 C 17.117188 17 18 17.882813 18 19 C 18 20.117188 17.117188 21 16 21 C 14.882813 21 14 20.117188 14 19 C 14 17.882813 14.882813 17 16 17 Z"/>',
     "0 0 32 32",
     'width="28" height="28"',
@@ -2096,7 +2161,9 @@ function excelXmlEscape(value) {
 }
 
 function downloadAttendanceExcel(meetingId) {
-  const meeting = (state.meetings || []).find((item) => String(item.id) === String(meetingId));
+  const meeting = (state.meetings || []).find(
+    (item) => String(item.id) === String(meetingId),
+  );
   if (!meeting) {
     alert("Data rapat tidak ditemukan.");
     return;
@@ -2104,53 +2171,96 @@ function downloadAttendanceExcel(meetingId) {
 
   const attendees = Array.isArray(meeting.attendees) ? meeting.attendees : [];
   const cell = (value, type = "String", style = "") =>
-    "<Cell" + (style ? " ss:StyleID=\"" + style + "\"" : "") + "><Data ss:Type=\"" + type + "\">" + excelXmlEscape(value) + "</Data></Cell>";
+    "<Cell" +
+    (style ? ' ss:StyleID="' + style + '"' : "") +
+    '><Data ss:Type="' +
+    type +
+    '">' +
+    excelXmlEscape(value) +
+    "</Data></Cell>";
   const row = (cells, style = "") =>
-    "<Row" + (style ? " ss:StyleID=\"" + style + "\"" : "") + ">" + cells.join("") + "</Row>";
+    "<Row" +
+    (style ? ' ss:StyleID="' + style + '"' : "") +
+    ">" +
+    cells.join("") +
+    "</Row>";
   const rows = [
     row([cell("DAFTAR HADIR RAPAT")], "Title"),
     row([cell("Kementerian Ketenagakerjaan - Biro Keuangan dan BMN")]),
-    row([cell("Judul Rapat"), cell(meeting.title || meeting.agenda || "Rapat")]),
+    row([
+      cell("Judul Rapat"),
+      cell(meeting.title || meeting.agenda || "Rapat"),
+    ]),
     row([cell("Ruangan"), cell(meeting.room || "-")]),
     row([cell("Tanggal"), cell(meeting.date || "-")]),
-    row([cell("Waktu"), cell((meeting.start || "-") + " - " + (meeting.end || "-"))]),
+    row([
+      cell("Waktu"),
+      cell((meeting.start || "-") + " - " + (meeting.end || "-")),
+    ]),
     row([cell("Pemesan"), cell(meeting.bookedBy || meeting.requester || "-")]),
-    row([cell("Jumlah Peserta Rapat"), cell(meeting.participants || 0, "Number")]),
+    row([
+      cell("Jumlah Peserta Rapat"),
+      cell(meeting.participants || 0, "Number"),
+    ]),
     row([cell("Total Hadir"), cell(attendees.length, "Number")]),
     row([cell("")]),
-    row(["No", "Nama Peserta", "Unit Kerja / Instansi", "NIP / Jabatan", "Waktu Hadir", "Status"].map((value) => cell(value)), "Header"),
+    row(
+      [
+        "No",
+        "Nama Peserta",
+        "Unit Kerja / Instansi",
+        "NIP / Jabatan",
+        "Waktu Hadir",
+        "Status",
+      ].map((value) => cell(value)),
+      "Header",
+    ),
   ];
 
   attendees.forEach((attendee, index) => {
     const attendedAt = attendee.signedAt
-      ? new Date(attendee.signedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB"
+      ? new Date(attendee.signedAt).toLocaleString("id-ID", {
+          timeZone: "Asia/Jakarta",
+        }) + " WIB"
       : "-";
-    rows.push(row([
-      cell(index + 1, "Number"),
-      cell(attendee.name || "-"),
-      cell(attendee.dept || "-"),
-      cell(attendee.nip || "-"),
-      cell(attendedAt),
-      cell("Hadir"),
-    ]));
+    rows.push(
+      row([
+        cell(index + 1, "Number"),
+        cell(attendee.name || "-"),
+        cell(attendee.dept || "-"),
+        cell(attendee.nip || "-"),
+        cell(attendedAt),
+        cell("Hadir"),
+      ]),
+    );
   });
 
   if (!attendees.length) {
     rows.push(row([cell("Belum ada peserta yang mengisi presensi.")]));
   }
 
-  const workbook = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-    "<?mso-application progid=\"Excel.Sheet\"?>\n" +
-    "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\" xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\">" +
+  const workbook =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<?mso-application progid="Excel.Sheet"?>\n' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
     "<Styles>" +
-    "<Style ss:ID=\"Title\"><Font ss:Bold=\"1\" ss:Size=\"16\" ss:Color=\"#0C2D5E\"/></Style>" +
-    "<Style ss:ID=\"Header\"><Font ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/><Interior ss:Color=\"#155A97\" ss:Pattern=\"Solid\"/></Style>" +
+    '<Style ss:ID="Title"><Font ss:Bold="1" ss:Size="16" ss:Color="#0C2D5E"/></Style>' +
+    '<Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#155A97" ss:Pattern="Solid"/></Style>' +
     "</Styles>" +
-    "<Worksheet ss:Name=\"Daftar Hadir\"><Table ss:ExpandedColumnCount=\"6\" ss:ExpandedRowCount=\"" + rows.length + "\" x:FullColumns=\"1\" x:FullRows=\"1\">" + rows.join("") + "</Table></Worksheet></Workbook>";
-  const blob = new Blob(["\uFEFF", workbook], { type: "application/vnd.ms-excel;charset=utf-8" });
+    '<Worksheet ss:Name="Daftar Hadir"><Table ss:ExpandedColumnCount="6" ss:ExpandedRowCount="' +
+    rows.length +
+    '" x:FullColumns="1" x:FullRows="1">' +
+    rows.join("") +
+    "</Table></Worksheet></Workbook>";
+  const blob = new Blob(["\uFEFF", workbook], {
+    type: "application/vnd.ms-excel;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
-  const filename = (meeting.title || meeting.agenda || "rapat").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+  const filename = (meeting.title || meeting.agenda || "rapat")
+    .replace(/[^a-z0-9-_]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
   anchor.href = url;
   anchor.download = "daftar-hadir-" + (filename || "rapat") + ".xls";
   document.body.appendChild(anchor);
@@ -2159,17 +2269,23 @@ function downloadAttendanceExcel(meetingId) {
   URL.revokeObjectURL(url);
 }
 function viewMeetingAttendance(meetingId) {
-  if (!isAdminRole(getCurrentUser())) return denyAccess("Hasil presensi hanya dapat dilihat oleh Admin.");
-  const meeting = (state.meetings || []).find((item) => String(item.id) === String(meetingId));
+  if (!isAdminRole(getCurrentUser()))
+    return denyAccess("Hasil presensi hanya dapat dilihat oleh Admin.");
+  const meeting = (state.meetings || []).find(
+    (item) => String(item.id) === String(meetingId),
+  );
   if (!meeting) return alert("Data rapat tidak ditemukan.");
 
   const attendees = Array.isArray(meeting.attendees) ? meeting.attendees : [];
   const rows = attendees.length
-    ? attendees.map((attendee, index) => {
-        const attendedAt = attendee.signedAt
-          ? new Date(attendee.signedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB"
-          : "-";
-        return `<tr>
+    ? attendees
+        .map((attendee, index) => {
+          const attendedAt = attendee.signedAt
+            ? new Date(attendee.signedAt).toLocaleString("id-ID", {
+                timeZone: "Asia/Jakarta",
+              }) + " WIB"
+            : "-";
+          return `<tr>
           <td class="col-att-no">${index + 1}</td>
           <td class="col-att-name"><strong>${esc(attendee.name || "-")}</strong></td>
           <td class="col-att-dept">${esc(attendee.dept || "-")}</td>
@@ -2177,9 +2293,12 @@ function viewMeetingAttendance(meetingId) {
           <td class="col-att-time">${esc(attendedAt)}</td>
           <td class="col-att-status"><span class="attendance-status-pill">Hadir</span></td>
         </tr>`;
-      }).join("")
+        })
+        .join("")
     : `<tr class="attendance-empty-row"><td colspan="6">Belum ada peserta yang mengisi presensi rapat ini.</td></tr>`;
-  const safeMeetingId = String(meeting.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const safeMeetingId = String(meeting.id)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'");
   const content = `<div class="attendance-modal-body">
     <div class="attendance-summary-grid">
       <div><small>Judul Rapat</small><strong>${esc(meeting.title || meeting.agenda || "Rapat")}</strong></div>
@@ -2215,9 +2334,11 @@ window.closeActionDropdown = function () {
   const existing = document.getElementById("activeTableActionMenu");
   if (existing) {
     existing.remove();
-    document.querySelectorAll(".is-dropdown-toggle.is-active").forEach((btn) => {
-      btn.classList.remove("is-active");
-    });
+    document
+      .querySelectorAll(".is-dropdown-toggle.is-active")
+      .forEach((btn) => {
+        btn.classList.remove("is-active");
+      });
   }
 };
 
@@ -2237,10 +2358,14 @@ window.toggleActionDropdown = function (event, meetingId) {
 
   btn.classList.add("is-active");
 
-  const m = (state.meetings || []).find((x) => String(x.id) === String(meetingId));
+  const m = (state.meetings || []).find(
+    (x) => String(x.id) === String(meetingId),
+  );
   if (!m) return;
 
-  const safeMeetingId = String(m.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const safeMeetingId = String(m.id)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'");
   const attendeeCount = Array.isArray(m.attendees) ? m.attendees.length : 0;
   const user = getCurrentUser();
   const isAdmin = isAdminRole(user);
@@ -2304,7 +2429,11 @@ if (!window._tableActionMenuListenersAttached) {
   window._tableActionMenuListenersAttached = true;
   document.addEventListener("click", function (e) {
     const menu = document.getElementById("activeTableActionMenu");
-    if (menu && !menu.contains(e.target) && !e.target.closest(".is-dropdown-toggle")) {
+    if (
+      menu &&
+      !menu.contains(e.target) &&
+      !e.target.closest(".is-dropdown-toggle")
+    ) {
       closeActionDropdown();
     }
   });
@@ -2362,10 +2491,10 @@ function meetingTable(data, actions = true, allowDelete = true) {
             // ditawarkan dari Manajemen Rapat.
             const qrBtn = "";
 
-            const safeMeetingId = String(m.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+            const safeMeetingId = String(m.id)
+              .replace(/\\/g, "\\\\")
+              .replace(/'/g, "\\'");
             let actionButtons = `<button type="button" class="tbl-action-btn is-view" title="Lihat Detail Rapat" onclick="viewMeeting('${safeMeetingId}')">${faEye}</button>${qrBtn}${reviewBtn}`;
-
-
 
             if (actions) {
               if (isPending) {
@@ -2411,8 +2540,6 @@ function meetingTable(data, actions = true, allowDelete = true) {
                   ? `<span class="meeting-method-tag is-completed-qr" title="Selesai via Barcode/QR">Barcode/QR</span>`
                   : `<span class="meeting-method-tag is-completed-manual" title="Selesai Manual Admin">Manual Admin</span>`
                 : "";
-
-
 
             return `<tr>
               <td class="col-no"><span class="cell-no">${i + 1}</span></td>
@@ -3337,16 +3464,20 @@ function reports() {
   const currentMode = f.mode || "semua";
 
   const filteredMeetings = getFilteredReportMeetings();
-  const datedMeetings = filteredMeetings.map((meeting) => meeting.date).filter(Boolean).sort();
-  const reportDateRangeLabel = currentMode === "semua"
-    ? datedMeetings.length
-      ? `${formatDate(datedMeetings[0])} – ${formatDate(datedMeetings[datedMeetings.length - 1])}`
-      : "Belum ada tanggal rapat"
-    : f.startDate && f.endDate
-      ? f.startDate === f.endDate
-        ? formatDate(f.startDate)
-        : `${formatDate(f.startDate)} – ${formatDate(f.endDate)}`
-      : "Tanggal periode";
+  const datedMeetings = filteredMeetings
+    .map((meeting) => meeting.date)
+    .filter(Boolean)
+    .sort();
+  const reportDateRangeLabel =
+    currentMode === "semua"
+      ? datedMeetings.length
+        ? `${formatDate(datedMeetings[0])} – ${formatDate(datedMeetings[datedMeetings.length - 1])}`
+        : "Belum ada tanggal rapat"
+      : f.startDate && f.endDate
+        ? f.startDate === f.endDate
+          ? formatDate(f.startDate)
+          : `${formatDate(f.startDate)} – ${formatDate(f.endDate)}`
+        : "Tanggal periode";
   const totalMeetings = filteredMeetings.length;
 
   let totalMinutes = 0;
@@ -3363,7 +3494,6 @@ function reports() {
     }
     const p = parseInt(m.participants, 10);
     if (!isNaN(p) && p > 0) totalParticipants += p;
-
   });
 
   const totalHours = (totalMinutes / 60).toFixed(1);
@@ -4024,15 +4154,26 @@ function settings() {
   const aksesBermasalah = 0;
 
   const permissionLabels = {
-    approve: "Persetujuan rapat", manageMeeting: "Kelola rapat", checkInOut: "Check-in/out",
-    emergencyCancel: "Pembatalan darurat", manageRoom: "Kelola ruangan", manageUsers: "Kelola pengguna",
-    manageSettings: "Kelola role", viewReports: "Lihat laporan",
+    approve: "Persetujuan rapat",
+    manageMeeting: "Kelola rapat",
+    checkInOut: "Check-in/out",
+    emergencyCancel: "Pembatalan darurat",
+    manageRoom: "Kelola ruangan",
+    manageUsers: "Kelola pengguna",
+    manageSettings: "Kelola role",
+    viewReports: "Lihat laporan",
   };
   const rolesData = (state.roles || []).map((role, index) => ({
     no: index + 1,
     name: role.name,
-    access: (role.permissions || []).map((permission) => permissionLabels[permission] || permission).join(", ") || "Tidak ada hak akses khusus",
-    usersCount: (state.users || []).filter((user) => String(user.role).toLowerCase() === String(role.name).toLowerCase()).length,
+    access:
+      (role.permissions || [])
+        .map((permission) => permissionLabels[permission] || permission)
+        .join(", ") || "Tidak ada hak akses khusus",
+    usersCount: (state.users || []).filter(
+      (user) =>
+        String(user.role).toLowerCase() === String(role.name).toLowerCase(),
+    ).length,
     role,
   }));
 
@@ -4131,10 +4272,14 @@ function settings() {
 }
 
 const ROLE_PERMISSION_OPTIONS = [
-  ["approve", "Menyetujui / menolak rapat"], ["manageMeeting", "Mengelola data rapat"],
-  ["checkInOut", "Check-in / check-out manual"], ["emergencyCancel", "Pembatalan darurat"],
-  ["manageRoom", "Mengelola ruangan"], ["manageUsers", "Mengelola pengguna"],
-  ["manageSettings", "Mengelola role"], ["viewReports", "Melihat laporan"],
+  ["approve", "Menyetujui / menolak rapat"],
+  ["manageMeeting", "Mengelola data rapat"],
+  ["checkInOut", "Check-in / check-out manual"],
+  ["emergencyCancel", "Pembatalan darurat"],
+  ["manageRoom", "Mengelola ruangan"],
+  ["manageUsers", "Mengelola pengguna"],
+  ["manageSettings", "Mengelola role"],
+  ["viewReports", "Melihat laporan"],
 ];
 
 function openRoleModal(name = "") {
@@ -4179,12 +4324,14 @@ function openRoleModal(name = "") {
           <span style="font-size:11px; color:#64748b; font-weight:500;">Pilih hak akses yang diizinkan</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
-          ${ROLE_PERMISSION_OPTIONS.map(([key, label]) => `
+          ${ROLE_PERMISSION_OPTIONS.map(
+            ([key, label]) => `
             <label class="role-perm-card" style="display:flex; align-items:center; gap:8px; padding:7px 11px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:9px; cursor:pointer; transition:all 0.15s ease; user-select:none;">
               <input type="checkbox" value="${key}" class="role-permission" ${selected.has(key) ? "checked" : ""} style="accent-color:#123B5D; width:15px; height:15px; cursor:pointer; flex-shrink:0;">
               <span style="font-size:12px; font-weight:600; color:#1e293b; line-height:1.25;">${label}</span>
             </label>
-          `).join("")}
+          `,
+          ).join("")}
         </div>
       </div>
 
@@ -4196,7 +4343,9 @@ function openRoleModal(name = "") {
       </div>
     </div>
   `;
-  modalBackdrop.onclick = (event) => { if (event.target === modalBackdrop) closeModal(); };
+  modalBackdrop.onclick = (event) => {
+    if (event.target === modalBackdrop) closeModal();
+  };
   modalBackdrop.classList.add("show");
 }
 
@@ -4204,8 +4353,11 @@ async function saveRole(encodedOriginalName = "") {
   if (!can("manageSettings")) return denyAccess();
   const name = document.getElementById("roleName")?.value.trim();
   if (!name) return toast("Nama role wajib diisi.");
-  const permissions = [...document.querySelectorAll(".role-permission:checked")].map((checkbox) => checkbox.value);
-  if (permissions.length === 0) return toast("Pilih minimal satu hak akses fitur.");
+  const permissions = [
+    ...document.querySelectorAll(".role-permission:checked"),
+  ].map((checkbox) => checkbox.value);
+  if (permissions.length === 0)
+    return toast("Pilih minimal satu hak akses fitur.");
   const payload = {
     name,
     originalName: decodeURIComponent(encodedOriginalName || "") || name,
@@ -4213,38 +4365,60 @@ async function saveRole(encodedOriginalName = "") {
     permissions,
   };
   try {
-    const response = await fetch("/api/dashboard/roles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const response = await fetch("/api/dashboard/roles", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) throw new Error(result.error || "Role gagal disimpan.");
+    if (!response.ok || !result.success)
+      throw new Error(result.error || "Role gagal disimpan.");
     const oldName = payload.originalName;
     state.roles = (state.roles || []).filter((role) => role.name !== oldName);
     state.roles.push(result.role);
-    if (oldName !== name) state.users = (state.users || []).map((user) => user.role === oldName ? { ...user, role: name } : user);
+    if (oldName !== name)
+      state.users = (state.users || []).map((user) =>
+        user.role === oldName ? { ...user, role: name } : user,
+      );
     getAppStorage().setItem("app_roles", JSON.stringify(state.roles));
-    closeModal(); render(); toast("Role berhasil disimpan.");
-  } catch (error) { toast(error.message); }
+    closeModal();
+    render();
+    toast("Role berhasil disimpan.");
+  } catch (error) {
+    toast(error.message);
+  }
 }
 
 async function deleteRole(name) {
   if (!can("manageSettings")) return denyAccess();
-  if (!(await confirmWithAppModal({
-    title: "Hapus Role",
-    iconBg: "#fee2e2",
-    iconColor: "#dc2626",
-    message: `Anda yakin ingin menghapus role <strong>${esc(name)}</strong>?`,
-    infoText: "Role yang masih digunakan akun tidak dapat dihapus.",
-    confirmText: "Ya, Hapus",
-    confirmBg: "#dc2626",
-    destructive: true,
-  }))) return;
+  if (
+    !(await confirmWithAppModal({
+      title: "Hapus Role",
+      iconBg: "#fee2e2",
+      iconColor: "#dc2626",
+      message: `Anda yakin ingin menghapus role <strong>${esc(name)}</strong>?`,
+      infoText: "Role yang masih digunakan akun tidak dapat dihapus.",
+      confirmText: "Ya, Hapus",
+      confirmBg: "#dc2626",
+      destructive: true,
+    }))
+  )
+    return;
   try {
-    const response = await fetch(`/api/dashboard/roles/${encodeURIComponent(name)}`, { method: "DELETE" });
+    const response = await fetch(
+      `/api/dashboard/roles/${encodeURIComponent(name)}`,
+      { method: "DELETE" },
+    );
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) throw new Error(result.error || "Role gagal dihapus.");
+    if (!response.ok || !result.success)
+      throw new Error(result.error || "Role gagal dihapus.");
     state.roles = state.roles.filter((role) => role.name !== name);
     getAppStorage().setItem("app_roles", JSON.stringify(state.roles));
-    render(); toast("Role berhasil dihapus.");
-  } catch (error) { toast(error.message); }
+    render();
+    toast("Role berhasil dihapus.");
+  } catch (error) {
+    toast(error.message);
+  }
 }
 
 function render() {
@@ -4275,7 +4449,13 @@ function render() {
     return;
   }
   const preservedControls = {};
-  ["meetingSearch", "meetingRoom", "meetingStatus", "roomSearch", "roomStatus"].forEach((id) => {
+  [
+    "meetingSearch",
+    "meetingRoom",
+    "meetingStatus",
+    "roomSearch",
+    "roomStatus",
+  ].forEach((id) => {
     const control = document.getElementById(id);
     if (control) preservedControls[id] = control.value;
   });
@@ -4312,11 +4492,16 @@ let appLockCount = 0;
 function onAppTouchMove(e) {
   const backdrop = document.getElementById("modal");
   if (!backdrop || !backdrop.classList.contains("show")) return;
-  if (e.target === backdrop || (e.target.classList && e.target.classList.contains("modal-backdrop"))) {
+  if (
+    e.target === backdrop ||
+    (e.target.classList && e.target.classList.contains("modal-backdrop"))
+  ) {
     if (e.cancelable) e.preventDefault();
     return;
   }
-  const insideModal = e.target.closest("#modal > div, .modal, .custom-room-modal, .custom-user-modal, .custom-role-modal, .qr-custom-modal, .meeting-detail-modal, .meeting-form-modal");
+  const insideModal = e.target.closest(
+    "#modal > div, .modal, .custom-room-modal, .custom-user-modal, .custom-role-modal, .qr-custom-modal, .meeting-detail-modal, .meeting-form-modal",
+  );
   if (!insideModal) {
     if (e.cancelable) e.preventDefault();
   }
@@ -4326,7 +4511,11 @@ function lockModalScroll() {
   try {
     appLockCount++;
     if (appLockCount === 1) {
-      appSavedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      appSavedScrollY =
+        window.scrollY ||
+        window.pageYOffset ||
+        document.documentElement.scrollTop ||
+        0;
       document.body.style.position = "fixed";
       document.body.style.top = `-${appSavedScrollY}px`;
       document.body.style.left = "0";
@@ -4338,7 +4527,9 @@ function lockModalScroll() {
       document.documentElement.style.overflowY = "hidden";
       const mainEl = document.querySelector(".main");
       if (mainEl) mainEl.style.overflow = "hidden";
-      document.addEventListener("touchmove", onAppTouchMove, { passive: false });
+      document.addEventListener("touchmove", onAppTouchMove, {
+        passive: false,
+      });
 
       if (window.parent && window.parent !== window) {
         try {
@@ -4395,9 +4586,16 @@ function openModal(title, body) {
   lockModalScroll();
   document.getElementById("modal").innerHTML =
     `<div class="modal"><div class="modal-head"><h2>${title}</h2><button class="btn-icon" onclick="closeModal()">×</button></div>${body}</div>`;
-  if (title === "Detail Rapat") document.querySelector("#modal .modal")?.classList.add("meeting-detail-modal");
-  if (title === "Hasil Presensi Rapat") document.querySelector("#modal .modal")?.classList.add("attendance-modal");
-  if (title === "Edit Rapat" || title === "Tambah Rapat") document.querySelector("#modal .modal")?.classList.add("meeting-form-modal");
+  if (title === "Detail Rapat")
+    document
+      .querySelector("#modal .modal")
+      ?.classList.add("meeting-detail-modal");
+  if (title === "Hasil Presensi Rapat")
+    document.querySelector("#modal .modal")?.classList.add("attendance-modal");
+  if (title === "Edit Rapat" || title === "Tambah Rapat")
+    document
+      .querySelector("#modal .modal")
+      ?.classList.add("meeting-form-modal");
   document.getElementById("modal").classList.add("show");
 }
 
@@ -4516,16 +4714,17 @@ function confirmWithAppModal(options) {
   });
 }
 
-window.alert = (message) => showConfirmModal({
-  title: "Informasi",
-  icon: ICON_FA_EXCLAMATION,
-  iconBg: "rgba(52, 115, 167, 0.14)",
-  iconColor: "#3473A7",
-  message: esc(String(message ?? "")),
-  confirmText: "Mengerti",
-  confirmBg: "#3473A7",
-  cancelText: "",
-});
+window.alert = (message) =>
+  showConfirmModal({
+    title: "Informasi",
+    icon: ICON_FA_EXCLAMATION,
+    iconBg: "rgba(52, 115, 167, 0.14)",
+    iconColor: "#3473A7",
+    message: esc(String(message ?? "")),
+    confirmText: "Mengerti",
+    confirmBg: "#3473A7",
+    cancelText: "",
+  });
 
 function onToggleKepalaBiro(checkbox) {
   if (checkbox && checkbox.checked) {
@@ -5252,21 +5451,53 @@ function editMeeting(id) {
 
 function formatMeetingDetailDate(value) {
   if (!value) return "";
-  const date = new Date(String(value).includes("T") ? value : String(value) + "T00:00:00");
-  return Number.isNaN(date.getTime()) ? formatDate(value) : date.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+  const date = new Date(
+    String(value).includes("T") ? value : String(value) + "T00:00:00",
+  );
+  return Number.isNaN(date.getTime())
+    ? formatDate(value)
+    : date.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      });
 }
 
 function meetingDetailIcon(name) {
   // Paths below are the Font Awesome 6 glyphs distributed by react-icons/fa6.
   const icons = {
-    calendar: ['0 0 448 512', 'M128 0c17.7 0 32 14.3 32 32v32h128V32c0-17.7 14.3-32 32-32s32 14.3 32 32v32h48c26.5 0 48 21.5 48 48v48H0v-48c0-26.5 21.5-48 48-48h48V32c0-17.7 14.3-32 32-32zM0 192h448v272c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192z'],
-    pin: ['0 0 384 512', 'M215.7 499.2C267 435 384 279.4 384 192 384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2 12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 0 1 0-128z'],
-    users: ['0 0 640 512', 'M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM609.3 512H471.5c5.4-9.4 8.6-20.3 8.6-32v-8c0-60.7-27.1-115.2-69.8-151.8 2.4-.1 4.7-.2 7.1-.2h61.4c56.8 0 103.2 46.4 103.2 103.3 0 17-13.8 30.7-30.7 30.7zM432 256c-31 0-59-12.6-79.3-32.9C372.4 196.5 384 163.6 384 128c0-26.8-6.6-52.1-18.3-74.3C384.3 40.1 407.2 32 432 32c61.9 0 112 50.1 112 112s-50.1 112-112 112z'],
-    person: ['0 0 448 512', 'M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3 0 498.7 13.3 512 29.7 512h388.6c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304h-91.4z'],
-    file: ['0 0 384 512', 'M64 0C28.7 0 0 28.7 0 64v384c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zm192 0v128h128L256 0zM96 256h192v32H96v-32zm0 80h192v32H96v-32z'],
-    attendance: ['0 0 384 512', 'M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128v320c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64h-37.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM72 272a24 24 0 1 1 48 0 24 24 0 1 1-48 0zm104-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H176c-8.8 0-16-7.2-16-16s7.2-16 16-16zm-16 112c0-8.8 7.2-16 16-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H176c-8.8 0-16-7.2-16-16z'],
-    download: ['0 0 512 512', 'M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64z'],
-    trash: ['0 0 448 512', 'M135.2 17.7C140.6 6.8 151.7 0 163.8 0h120.4c12.1 0 23.2 6.8 28.6 17.7L320 32h96c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 96 0 81.7 0 64s14.3-32 32-32h96l7.2-14.3zM32 128h384v320c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V128z']
+    calendar: [
+      "0 0 448 512",
+      "M128 0c17.7 0 32 14.3 32 32v32h128V32c0-17.7 14.3-32 32-32s32 14.3 32 32v32h48c26.5 0 48 21.5 48 48v48H0v-48c0-26.5 21.5-48 48-48h48V32c0-17.7 14.3-32 32-32zM0 192h448v272c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192z",
+    ],
+    pin: [
+      "0 0 384 512",
+      "M215.7 499.2C267 435 384 279.4 384 192 384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2 12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 0 1 0-128z",
+    ],
+    users: [
+      "0 0 640 512",
+      "M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM609.3 512H471.5c5.4-9.4 8.6-20.3 8.6-32v-8c0-60.7-27.1-115.2-69.8-151.8 2.4-.1 4.7-.2 7.1-.2h61.4c56.8 0 103.2 46.4 103.2 103.3 0 17-13.8 30.7-30.7 30.7zM432 256c-31 0-59-12.6-79.3-32.9C372.4 196.5 384 163.6 384 128c0-26.8-6.6-52.1-18.3-74.3C384.3 40.1 407.2 32 432 32c61.9 0 112 50.1 112 112s-50.1 112-112 112z",
+    ],
+    person: [
+      "0 0 448 512",
+      "M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3 0 498.7 13.3 512 29.7 512h388.6c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304h-91.4z",
+    ],
+    file: [
+      "0 0 384 512",
+      "M64 0C28.7 0 0 28.7 0 64v384c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zm192 0v128h128L256 0zM96 256h192v32H96v-32zm0 80h192v32H96v-32z",
+    ],
+    attendance: [
+      "0 0 384 512",
+      "M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128v320c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64h-37.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM72 272a24 24 0 1 1 48 0 24 24 0 1 1-48 0zm104-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H176c-8.8 0-16-7.2-16-16s7.2-16 16-16zm-16 112c0-8.8 7.2-16 16-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H176c-8.8 0-16-7.2-16-16z",
+    ],
+    download: [
+      "0 0 512 512",
+      "M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64z",
+    ],
+    trash: [
+      "0 0 448 512",
+      "M135.2 17.7C140.6 6.8 151.7 0 163.8 0h120.4c12.1 0 23.2 6.8 28.6 17.7L320 32h96c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 96 0 81.7 0 64s14.3-32 32-32h96l7.2-14.3zM32 128h384v320c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V128z",
+    ],
   };
   const [viewBox, path] = icons[name] || icons.file;
   return `<svg class="meeting-detail-icon" viewBox="${viewBox}" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -5312,7 +5543,8 @@ function viewMeeting(id) {
   const user = getCurrentUser();
   const isAtasan = isAtasanRole(user);
   const isAdmin = isAdminRole(user);
-  const roomLocation = state.rooms.find((r) => r.name === m.room)?.location || "";
+  const roomLocation =
+    state.rooms.find((r) => r.name === m.room)?.location || "";
 
   try {
     const rawUsername = user?.username || "admin";
@@ -5384,6 +5616,9 @@ function viewMeeting(id) {
   if (typeof openNotulen === "function") {
     actionBtns += `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;border-color:#3473A7;color:#123B5D;font-weight:600;" onclick="closeModal(); openNotulen('${m.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:2px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Notulen AI</span></button>`;
   }
+  if (!isPending && !isRejected && !isCanceled) {
+    actionBtns += `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;border-color:#ddd6fe;background:#f5f3ff;color:#5b21b6;font-weight:600;" onclick="openNotulenQRModal('${m.id}')" title="Tampilkan QR Barcode khusus Notulen AI untuk di-scan User"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg><span>QR Notulen AI</span></button>`;
+  }
   const viewAttCount = Array.isArray(m.attendees) ? m.attendees.length : 0;
   actionBtns += `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;border-color:#c8def5;color:#155a97;font-weight:600;" onclick="closeModal(); viewMeetingAttendance('${m.id}')">Daftar Hadir (${viewAttCount})</button>`;
   if (can("manageMeeting", user) || isAdmin || isAtasan) {
@@ -5398,8 +5633,6 @@ function viewMeeting(id) {
   } else if (isRunning && can("checkInOut")) {
     actionBtns += `<button class="btn btn-primary" style="background:#ff4d4f;border-color:#ff4d4f;font-weight:700;" onclick="closeModal(); checkOutMeetingManual('${m.id}')" title="Sistem 2: Check-Out Manual oleh Admin Dashboard">Check Out (Manual Admin)</button>`;
   }
-
-
 
   if (!isCompleted && !isCanceled && can("emergencyCancel")) {
     actionBtns += `<button class="btn btn-primary" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;font-weight:700;display:inline-flex;align-items:center;gap:4px;" title="Batalkan Rapat Darurat (Hanya jika diperlukan)" onclick="closeModal(); openEmergencyCancelModal('${m.id}')">Batal Darurat</button>`;
@@ -5707,12 +5940,15 @@ async function submitAdminMaterial(meetingId) {
 window.submitAdminMaterial = submitAdminMaterial;
 
 async function deleteMaterialFromMeeting(meetingId, matId) {
-  if (!(await confirmWithAppModal({
-    title: "Hapus Materi",
-    message: "Anda yakin ingin menghapus materi ini dari rapat?",
-    confirmText: "Ya, Hapus",
-    confirmBg: "#dc2626",
-  }))) return;
+  if (
+    !(await confirmWithAppModal({
+      title: "Hapus Materi",
+      message: "Anda yakin ingin menghapus materi ini dari rapat?",
+      confirmText: "Ya, Hapus",
+      confirmBg: "#dc2626",
+    }))
+  )
+    return;
   try {
     await fetch(`/api/dashboard/meetings/${meetingId}/materials/${matId}`, {
       method: "DELETE",
@@ -5759,9 +5995,8 @@ function openMeetingReviewModal(id) {
     ? `${m.bookedBy}${m.requester && m.requester !== m.bookedBy ? ` (${m.requester})` : ""}`
     : m.requester || "-";
 
-  const contentHTML =
-    rev
-      ? `
+  const contentHTML = rev
+    ? `
     <div style="font-family:'Poppins',sans-serif;color:#123B5D;">
       <!-- Testimoni / Ulasan User -->
       <div style="margin-bottom:22px;">
@@ -5847,7 +6082,7 @@ function openMeetingReviewModal(id) {
       </div>
     </div>
   `
-      : `
+    : `
     <div style="font-family:'Poppins',sans-serif;color:#123B5D;text-align:center;padding:10px 0 10px;">
       <!-- Meeting Context -->
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:20px;text-align:left;">
@@ -5889,7 +6124,9 @@ window.openMeetingReviewModal = openMeetingReviewModal;
 
 function openReviewReplyModal(id) {
   if (!isMainAdmin()) {
-    return denyAccess("Hanya akun Admin Utama yang dapat membalas ulasan pengguna. Akun lain hanya dapat melihat ulasan.");
+    return denyAccess(
+      "Hanya akun Admin Utama yang dapat membalas ulasan pengguna. Akun lain hanya dapat melihat ulasan.",
+    );
   }
   const m = state.meetings.find((x) => String(x.id) === String(id));
   if (!m) return;
@@ -5900,9 +6137,10 @@ function openReviewReplyModal(id) {
   const currentReplyText = rev.adminReply
     ? rev.adminReply.text || ""
     : "Terima kasih banyak atas ulasan dan penilaian yang diberikan. Kami senang fasilitas dan kenyamanan ruangan dapat mendukung kelancaran rapat Anda.";
-  const currentSender = (currentUser && (currentUser.name || currentUser.username))
-    ? currentUser.name || currentUser.username
-    : "Pengelola Ruang Rapat Kemnaker";
+  const currentSender =
+    currentUser && (currentUser.name || currentUser.username)
+      ? currentUser.name || currentUser.username
+      : "Pengelola Ruang Rapat Kemnaker";
 
   const formHTML = `
     <div style="font-family:'Poppins',sans-serif;color:#123B5D;">
@@ -5954,13 +6192,16 @@ window.openReviewReplyModal = openReviewReplyModal;
 
 async function submitReviewReply(id) {
   if (!isMainAdmin()) {
-    return denyAccess("Hanya akun Admin Utama yang dapat membalas ulasan pengguna. Akun lain hanya dapat melihat ulasan.");
+    return denyAccess(
+      "Hanya akun Admin Utama yang dapat membalas ulasan pengguna. Akun lain hanya dapat melihat ulasan.",
+    );
   }
   const text = document.getElementById("replyTextInput")?.value?.trim();
   const currentUser = getCurrentUser();
-  const sender = (currentUser && (currentUser.name || currentUser.username))
-    ? currentUser.name || currentUser.username
-    : "Pengelola Ruang Rapat Kemnaker";
+  const sender =
+    currentUser && (currentUser.name || currentUser.username)
+      ? currentUser.name || currentUser.username
+      : "Pengelola Ruang Rapat Kemnaker";
 
   if (!text) {
     alert("Harap masukkan teks balasan review.");
@@ -6038,25 +6279,33 @@ async function submitReviewReply(id) {
   } catch (e) {}
 
   try {
-    const replyRes = await fetch(`/api/dashboard/meetings/${encodeURIComponent(id)}/review/reply`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text,
-        sender,
-        repliedAt,
-        actorUsername: currentUser?.username || "admin",
-        actorRole: currentUser?.role || "Admin",
-        actorName: currentUser?.name || "Admin Utama",
-      }),
-    });
+    const replyRes = await fetch(
+      `/api/dashboard/meetings/${encodeURIComponent(id)}/review/reply`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          sender,
+          repliedAt,
+          actorUsername: currentUser?.username || "admin",
+          actorRole: currentUser?.role || "Admin",
+          actorName: currentUser?.name || "Admin Utama",
+        }),
+      },
+    );
     if (!replyRes.ok) {
       const errData = await replyRes.json().catch(() => ({}));
       if (replyRes.status === 403) {
-        alert(errData.error || "Hanya akun Admin Utama yang dapat membalas ulasan pengguna.");
+        alert(
+          errData.error ||
+            "Hanya akun Admin Utama yang dapat membalas ulasan pengguna.",
+        );
         return;
       }
-      const updatedMeeting = state.meetings.find((x) => String(x.id) === String(id));
+      const updatedMeeting = state.meetings.find(
+        (x) => String(x.id) === String(id),
+      );
       if (updatedMeeting) {
         await fetch("/api/dashboard/meetings", {
           method: "POST",
@@ -6085,7 +6334,8 @@ window.submitReviewReply = submitReviewReply;
 // ----------------------------------------------------------------------
 function generateQrSvg(text, size = 210) {
   try {
-    const qrc = window.qrcodegen || (typeof qrcodegen !== "undefined" ? qrcodegen : null);
+    const qrc =
+      window.qrcodegen || (typeof qrcodegen !== "undefined" ? qrcodegen : null);
     if (qrc && qrc.QrCode) {
       const qr = qrc.QrCode.encodeText(text, qrc.QrCode.Ecc.MEDIUM);
       const border = 2;
@@ -6223,6 +6473,125 @@ function openMeetingQRModal(id) {
   modalBackdrop.classList.add("show");
 }
 window.openMeetingQRModal = openMeetingQRModal;
+
+// ----------------------------------------------------------------------
+// MODAL QR CODE KHUSUS TOOLS NOTULEN AI (TERPISAH DARI QR PRESENSI)
+// ----------------------------------------------------------------------
+function openNotulenQRModal(id, fallbackMeeting = null) {
+  lockModalScroll();
+  let m = state.meetings.find((x) => String(x.id) === String(id));
+  if (!m) {
+    try {
+      const stored = JSON.parse(
+        getAppStorage().getItem("app_meetings") || "[]",
+      );
+      m = stored.find((x) => String(x.id) === String(id));
+    } catch (e) {}
+  }
+  if (!m && fallbackMeeting) {
+    m = fallbackMeeting;
+  }
+  if (!m) {
+    toast("Data rapat tidak ditemukan");
+    return;
+  }
+
+  const notulenUrl = `${window.location.origin}/meeting/${encodeURIComponent(m.id)}/notulen`;
+  const qrSvgHtml = generateQrSvg(notulenUrl, 175);
+
+  let modalBackdrop = document.getElementById("modal");
+  if (!modalBackdrop) {
+    modalBackdrop = document.createElement("div");
+    modalBackdrop.id = "modal";
+    modalBackdrop.className = "modal-backdrop";
+    document.body.appendChild(modalBackdrop);
+  }
+
+  const micSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1.5px;"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
+  const closeSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+  const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1.5px;margin-right:2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const calSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1.5px;margin-right:2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  const sparkleSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
+
+  window.__printNotulenQr = function () {
+    const win = window.open("", "_blank", "width=540,height=680");
+    if (!win) return;
+    win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>QR Notulen AI - ${esc(m.title)}</title>
+      <style>
+        body { font-family: 'Poppins', Arial, sans-serif; text-align: center; padding: 32px 24px; color: #0f172a; }
+        .badge { display: inline-block; background: #ede9fe; color: #5b21b6; font-weight: 700; font-size: 12px; padding: 5px 14px; border-radius: 999px; margin-bottom: 12px; }
+        h1 { font-size: 22px; margin: 0 0 6px; color: #123B5D; }
+        .meta { font-size: 13px; color: #475569; margin-bottom: 20px; }
+        .qr-box { display: inline-block; padding: 18px; border: 2px solid #cbd5e1; border-radius: 20px; margin-bottom: 16px; }
+        .hint { font-size: 13px; color: #334155; max-width: 380px; margin: 0 auto 10px; line-height: 1.5; }
+        .url { font-family: monospace; font-size: 11px; color: #64748b; word-break: break-all; }
+      </style></head><body>
+      <div class="badge">QR BARCODE KHUSUS NOTULEN AI</div>
+      <h1>${esc(m.title)}</h1>
+      <div class="meta">${esc(m.room || "")} &bull; ${formatDate(m.date)} (${esc(m.start || "")} - ${esc(m.end || "")} WIB)</div>
+      <div class="qr-box">${qrSvgHtml}</div>
+      <p class="hint"><strong>Scan QR Code ini</strong> menggunakan perangkat Anda (wajib login akun pegawai) untuk merekam/mengunggah audio rapat serta melihat &amp; mengunduh hasil Notulen AI.</p>
+      <div class="url">${esc(notulenUrl)}</div>
+      <script>setTimeout(function(){ window.print(); }, 250);<\/script>
+      </body></html>`);
+    win.document.close();
+  };
+
+  modalBackdrop.innerHTML = `
+    <div class="modal qr-custom-modal" style="max-width:425px;width:92%;margin:auto;max-height:min(94vh, 680px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;text-align:center;padding:18px 20px 16px;border-radius:20px;font-family:'Poppins',sans-serif;box-sizing:border-box;box-shadow:0 20px 48px rgba(12,45,94,0.18);background:#fff;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;font-weight:700;color:#5b21b6;background:#ede9fe;border:1px solid #ddd6fe;padding:3.5px 11px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;">
+          ${micSvg} <span>QR Khusus Notulen AI</span>
+        </span>
+        <button type="button" onclick="closeModal()" style="background:#f1f5f9;border:none;width:28px;height:28px;border-radius:50%;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;" title="Tutup">${closeSvg}</button>
+      </div>
+
+      <h3 style="margin:2px 0 3px;font-size:18px;font-weight:800;color:#0f172a;letter-spacing:-0.3px;line-height:1.25;">${esc(m.title)}</h3>
+      <p style="margin:0 0 10px;font-size:11px;color:#64748b;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;line-height:1.3;">
+        <span>${pinSvg}${esc(m.room || "Ruang Rapat")}</span>
+        <span style="color:#cbd5e1;margin:0 4px;">•</span>
+        <span>${calSvg}${formatDate(m.date)} (${esc(m.start || "")} - ${esc(m.end || "")} WIB)</span>
+      </p>
+
+      <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-align:left;display:flex;align-items:flex-start;gap:8px;">
+        ${sparkleSvg}
+        <div style="font-size:11px;color:#4c1d95;line-height:1.4;">
+          <strong style="font-weight:700;">Tools Notulen AI:</strong> Scan barcode khusus ini (wajib login akun pegawai) untuk merekam/unggah suara rapat, melihat transkrip, &amp; mengunduh notulen.
+        </div>
+      </div>
+
+      <div style="background:#ffffff;border:1.5px solid #edf2f7;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,0.02);">
+        <div class="qr-inner-box" style="background:#ffffff;padding:6px;border-radius:12px;box-shadow:0 4px 14px rgba(12,45,94,0.05);border:1px solid #f1f5f9;display:flex;justify-content:center;align-items:center;">
+          ${qrSvgHtml}
+        </div>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:4px 6px 4px 10px;font-size:11px;color:#334155;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace;flex:1;text-align:left;color:#64748b;font-size:11px;">${esc(notulenUrl)}</span>
+        <button type="button" onclick="navigator.clipboard.writeText('${notulenUrl}'); toast('✓ Link QR Notulen AI berhasil disalin!');" style="background:#123B5D;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:11.5px;font-weight:600;cursor:pointer;flex-shrink:0;">Salin</button>
+      </div>
+
+      <div style="display:flex;gap:8px;width:100%;">
+        <a href="${esc(notulenUrl)}" target="_blank" style="flex:1.25;background:#3473A7;color:#fff;border:none;border-radius:8px;height:38px;font-size:11.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 6px;box-sizing:border-box;">
+          <span>Buka Notulen User</span>
+          <span style="font-size:13px;line-height:1;">↗</span>
+        </a>
+        <button type="button" onclick="window.__printNotulenQr && window.__printNotulenQr()" style="flex:1;background:#ffffff;color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;height:38px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 6px;box-sizing:border-box;">
+          Cetak QR
+        </button>
+        <button type="button" onclick="closeModal()" style="flex:0.8;background:#f1f5f9;color:#475569;border:none;border-radius:8px;height:38px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 6px;box-sizing:border-box;">
+          Tutup
+        </button>
+      </div>
+    </div>
+  `;
+
+  modalBackdrop.onclick = function (e) {
+    if (e.target === modalBackdrop) closeModal();
+  };
+  modalBackdrop.classList.add("show");
+}
+window.openNotulenQRModal = openNotulenQRModal;
 
 // ----------------------------------------------------------------------
 // SISTEM PEMBATALAN RAPAT DARURAT (EMERGENCY CANCELLATION SYSTEM)
@@ -6548,27 +6917,40 @@ async function deleteMeeting(id) {
   const u = getCurrentUser();
   if (!can("manageMeeting", u) && !isAdminRole(u) && !isAtasanRole(u))
     return denyAccess("Penghapusan rapat dilakukan oleh Admin atau Pimpinan.");
-  if (!(await confirmWithAppModal({
-    title: "Hapus Rapat",
-    iconBg: "#fee2e2",
-    iconColor: "#dc2626",
-    message: "Anda yakin ingin menghapus rapat ini dari database?",
-    subtext: "Tindakan ini tidak dapat dibatalkan.",
-    confirmText: "Ya, Hapus",
-    confirmBg: "#dc2626",
-  }))) return;
+  if (
+    !(await confirmWithAppModal({
+      title: "Hapus Rapat",
+      iconBg: "#fee2e2",
+      iconColor: "#dc2626",
+      message: "Anda yakin ingin menghapus rapat ini dari database?",
+      subtext: "Tindakan ini tidak dapat dibatalkan.",
+      confirmText: "Ya, Hapus",
+      confirmBg: "#dc2626",
+    }))
+  )
+    return;
   try {
-    const response = await fetch(`/api/dashboard/meetings/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const response = await fetch(
+      `/api/dashboard/meetings/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) throw new Error(result.error || "Rapat gagal dihapus.");
-    state.meetings = state.meetings.filter((meeting) => String(meeting.id) !== String(id));
+    if (!response.ok || !result.success)
+      throw new Error(result.error || "Rapat gagal dihapus.");
+    state.meetings = state.meetings.filter(
+      (meeting) => String(meeting.id) !== String(id),
+    );
     getAppStorage().setItem("app_meetings", JSON.stringify(state.meetings));
-    render(); toast("Rapat berhasil dihapus.");
-  } catch (error) { toast(error.message || "Gagal menghapus rapat."); }
+    render();
+    toast("Rapat berhasil dihapus.");
+  } catch (error) {
+    toast(error.message || "Gagal menghapus rapat.");
+  }
 }
 
 async function deleteRoom(id) {
-  if (!can("manageRoom")) return denyAccess("Penghapusan ruangan dilakukan oleh Admin.");
+  if (!can("manageRoom"))
+    return denyAccess("Penghapusan ruangan dilakukan oleh Admin.");
   const room = state.rooms.find((item) => String(item.id) === String(id));
   if (!room) return;
 
@@ -6584,10 +6966,16 @@ async function deleteRoom(id) {
     confirmBg: "#dc2626",
     onConfirm: async () => {
       try {
-        const response = await fetch(`/api/dashboard/rooms/${encodeURIComponent(id)}`, { method: "DELETE" });
+        const response = await fetch(
+          `/api/dashboard/rooms/${encodeURIComponent(id)}`,
+          { method: "DELETE" },
+        );
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.success) throw new Error(result.error || "Ruangan gagal dihapus.");
-        state.rooms = state.rooms.filter((item) => String(item.id) !== String(id));
+        if (!response.ok || !result.success)
+          throw new Error(result.error || "Ruangan gagal dihapus.");
+        state.rooms = state.rooms.filter(
+          (item) => String(item.id) !== String(id),
+        );
         getAppStorage().setItem("app_rooms", JSON.stringify(state.rooms));
         render();
         toast("Ruangan berhasil dihapus.");
@@ -7222,11 +7610,14 @@ async function saveRoom(id) {
       body: JSON.stringify(obj),
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Gagal menyimpan ruangan ke database.");
+    if (!response.ok)
+      throw new Error(result.error || "Gagal menyimpan ruangan ke database.");
 
     const savedRoom = result.room || obj;
     if (id) {
-      state.rooms = state.rooms.map((x) => (String(x.id) === String(id) ? { ...x, ...savedRoom } : x));
+      state.rooms = state.rooms.map((x) =>
+        String(x.id) === String(id) ? { ...x, ...savedRoom } : x,
+      );
     } else {
       state.rooms.push(savedRoom);
     }
@@ -7309,9 +7700,10 @@ function openUserModal(id = null) {
   };
   if (id !== null && id !== undefined && id !== "") {
     const targetIdStr = String(id).toLowerCase();
-    const found = state.users.find((x) =>
-      String(x.id).toLowerCase() === targetIdStr ||
-      (x.username && String(x.username).toLowerCase() === targetIdStr)
+    const found = state.users.find(
+      (x) =>
+        String(x.id).toLowerCase() === targetIdStr ||
+        (x.username && String(x.username).toLowerCase() === targetIdStr),
     );
     if (found) {
       u = { ...found };
@@ -7335,7 +7727,8 @@ function openUserModal(id = null) {
   }
 
   const isEditingAdmin =
-    Boolean(id) && ((u.username || "").toLowerCase() === "admin" || u.name === "Admin Utama");
+    Boolean(id) &&
+    ((u.username || "").toLowerCase() === "admin" || u.name === "Admin Utama");
 
   const defaultSystemRoles = [
     { name: "User" },
@@ -7345,7 +7738,13 @@ function openUserModal(id = null) {
   const customRoles = Array.isArray(state.roles) ? state.roles : [];
   const availableRoles = [...defaultSystemRoles];
   customRoles.forEach((cr) => {
-    if (cr && cr.name && !availableRoles.some((r) => r.name.toLowerCase() === cr.name.toLowerCase())) {
+    if (
+      cr &&
+      cr.name &&
+      !availableRoles.some(
+        (r) => r.name.toLowerCase() === cr.name.toLowerCase(),
+      )
+    ) {
       availableRoles.push(cr);
     }
   });
@@ -7445,15 +7844,26 @@ async function saveUser(id) {
   const lowerUsername = username.toLowerCase();
   const targetIdStr = id ? String(id).toLowerCase() : "";
   const currentEditing = id
-    ? state.users.find((x) => String(x.id).toLowerCase() === targetIdStr || (x.username && String(x.username).toLowerCase() === targetIdStr))
+    ? state.users.find(
+        (x) =>
+          String(x.id).toLowerCase() === targetIdStr ||
+          (x.username && String(x.username).toLowerCase() === targetIdStr),
+      )
     : null;
   const isEditingAdmin = Boolean(
-    id && (lowerUsername === "admin" || (currentEditing && (currentEditing.username || "").toLowerCase() === "admin"))
+    id &&
+    (lowerUsername === "admin" ||
+      (currentEditing &&
+        (currentEditing.username || "").toLowerCase() === "admin")),
   );
   const roleEl = document.getElementById("uRole");
-  const role = isEditingAdmin ? "Admin" : (roleEl ? roleEl.value : (currentEditing?.role || "User"));
+  const role = isEditingAdmin
+    ? "Admin"
+    : roleEl
+      ? roleEl.value
+      : currentEditing?.role || "User";
   const statusEl = document.getElementById("uStatus");
-  const status = statusEl ? statusEl.value : (currentEditing?.status || "Aktif");
+  const status = statusEl ? statusEl.value : currentEditing?.status || "Aktif";
 
   if (!name) {
     alert("Nama lengkap tidak boleh kosong!");
@@ -7521,7 +7931,8 @@ async function saveUser(id) {
       body: JSON.stringify(userObj),
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Gagal menyimpan pengguna.");
+    if (!response.ok)
+      throw new Error(result.error || "Gagal menyimpan pengguna.");
   } catch (err) {
     console.warn("Gagal simpan pengguna ke database server:", err);
     toast(err.message || "Gagal menyimpan pengguna.");
@@ -7530,7 +7941,8 @@ async function saveUser(id) {
 
   if (id) {
     state.users = state.users.map((x) =>
-      (String(x.id).toLowerCase() === targetIdStr || (x.username && String(x.username).toLowerCase() === lowerUsername))
+      String(x.id).toLowerCase() === targetIdStr ||
+      (x.username && String(x.username).toLowerCase() === lowerUsername)
         ? { ...x, ...userObj }
         : x,
     );
@@ -7581,33 +7993,44 @@ async function deleteUser(id) {
     alert("Hanya Admin Utama yang berhak menghapus pengguna.");
     return;
   }
-  const targetIdStr = String(id || "").trim().toLowerCase();
-  const target = state.users.find((x) =>
-    String(x.id).toLowerCase() === targetIdStr ||
-    (x.username && String(x.username).toLowerCase() === targetIdStr)
+  const targetIdStr = String(id || "")
+    .trim()
+    .toLowerCase();
+  const target = state.users.find(
+    (x) =>
+      String(x.id).toLowerCase() === targetIdStr ||
+      (x.username && String(x.username).toLowerCase() === targetIdStr),
   );
   if (!target) {
     alert("Pengguna tidak ditemukan.");
     return;
   }
 
-  if ((target.username || "").toLowerCase() === "admin" || target.name === "Admin Utama") {
+  if (
+    (target.username || "").toLowerCase() === "admin" ||
+    target.name === "Admin Utama"
+  ) {
     alert("Akun Admin Utama tidak dapat dihapus!");
     return;
   }
 
-  if (await confirmWithAppModal({
-    title: "Hapus Pengguna",
-    iconBg: "#fee2e2",
-    iconColor: "#dc2626",
-    message: `Anda yakin ingin menghapus pengguna <strong>${esc(target.name)}</strong>?`,
-    subtext: "Pengguna ini tidak akan dapat login lagi.",
-    confirmText: "Ya, Hapus",
-    confirmBg: "#dc2626",
-  })) {
+  if (
+    await confirmWithAppModal({
+      title: "Hapus Pengguna",
+      iconBg: "#fee2e2",
+      iconColor: "#dc2626",
+      message: `Anda yakin ingin menghapus pengguna <strong>${esc(target.name)}</strong>?`,
+      subtext: "Pengguna ini tidak akan dapat login lagi.",
+      confirmText: "Ya, Hapus",
+      confirmBg: "#dc2626",
+    })
+  ) {
     const deleteId = target.id || target.username || id;
     try {
-      const response = await fetch(`/api/dashboard/users/${encodeURIComponent(deleteId)}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/dashboard/users/${encodeURIComponent(deleteId)}`,
+        { method: "DELETE" },
+      );
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.success === false) {
         throw new Error(result.error || "Gagal menghapus pengguna.");
@@ -7621,9 +8044,10 @@ async function deleteUser(id) {
     const tId = String(target.id || id).toLowerCase();
     const tUname = String(target.username || "").toLowerCase();
 
-    state.users = state.users.filter((x) =>
-      String(x.id).toLowerCase() !== tId &&
-      (x.username || "").toLowerCase() !== tUname
+    state.users = state.users.filter(
+      (x) =>
+        String(x.id).toLowerCase() !== tId &&
+        (x.username || "").toLowerCase() !== tUname,
     );
 
     try {
@@ -7647,8 +8071,7 @@ async function deleteUser(id) {
         getAppStorage().getItem("savedAccounts") || "[]",
       );
       savedAcc = savedAcc.filter(
-        (x) =>
-          (x.username || "").toLowerCase() !== tUname,
+        (x) => (x.username || "").toLowerCase() !== tUname,
       );
       getAppStorage().setItem("savedAccounts", JSON.stringify(savedAcc));
     } catch (e) {}
@@ -8048,7 +8471,11 @@ function showDashboardAlert(message) {
   const close = () => {
     overlay.remove();
     document.removeEventListener("keydown", onKeyDown);
-    if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    if (
+      previouslyFocused instanceof HTMLElement &&
+      previouslyFocused.isConnected
+    )
+      previouslyFocused.focus();
   };
   const onKeyDown = (event) => {
     if (event.key === "Escape") close();
@@ -8079,8 +8506,10 @@ async function fetchDashboardData(showToast = false) {
         const localMatch = (state.meetings || []).find(
           (lm) =>
             String(lm.id) === String(sm.id) ||
-            (sm.googleId && (String(lm.id) === String(sm.googleId) || String(lm.googleId) === String(sm.googleId))) ||
-            (sm.originalId && String(lm.id) === String(sm.originalId))
+            (sm.googleId &&
+              (String(lm.id) === String(sm.googleId) ||
+                String(lm.googleId) === String(sm.googleId))) ||
+            (sm.originalId && String(lm.id) === String(sm.originalId)),
         );
         const mergedReview =
           sm.review || localMatch?.review
@@ -8099,7 +8528,10 @@ async function fetchDashboardData(showToast = false) {
                   localMatch?.review?.text ??
                   localMatch?.review?.comment ??
                   "",
-                adminReply: sm.review?.adminReply || localMatch?.review?.adminReply || null,
+                adminReply:
+                  sm.review?.adminReply ||
+                  localMatch?.review?.adminReply ||
+                  null,
               }
             : undefined;
         return {
@@ -8148,7 +8580,9 @@ async function fetchDashboardData(showToast = false) {
     }
     const connected = !!data.googleCalendarConnected;
     const message = data.message || "";
-    changed ||= connected !== state.googleCalendarConnected || message !== state.calendarMessage;
+    changed ||=
+      connected !== state.googleCalendarConnected ||
+      message !== state.calendarMessage;
     state.googleCalendarConnected = connected;
     state.calendarMessage = message;
     if (changed) render();
@@ -8202,9 +8636,7 @@ function initNotificationSync() {
       const autoCompleted = latestMeetings.filter((lm) => {
         const idStr = String(lm.id);
         if (syncedAutoCompletedIds.has(idStr)) return false;
-        const prev = state.meetings.find(
-          (sm) => String(sm.id) === idStr,
-        );
+        const prev = state.meetings.find((sm) => String(sm.id) === idStr);
         return (
           prev &&
           (prev.status === "Berjalan" || prev.status === "Akan Datang") &&
@@ -8307,9 +8739,12 @@ const dashboardModalRoot = document.getElementById("modal");
 if (dashboardModalRoot) {
   let dashboardModalWasOpen = false;
   let dashboardModalReturnFocus = null;
-  const focusableInDashboardModal = () => [...dashboardModalRoot.querySelectorAll(
-    'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => element.getClientRects().length > 0);
+  const focusableInDashboardModal = () =>
+    [
+      ...dashboardModalRoot.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => element.getClientRects().length > 0);
 
   dashboardModalRoot.addEventListener("keydown", (event) => {
     if (!dashboardModalRoot.classList.contains("show")) return;
@@ -8352,15 +8787,24 @@ if (dashboardModalRoot) {
           dialog.setAttribute("aria-labelledby", heading.id);
         }
       }
-      requestAnimationFrame(() => (focusableInDashboardModal()[0] || dialog)?.focus());
+      requestAnimationFrame(() =>
+        (focusableInDashboardModal()[0] || dialog)?.focus(),
+      );
     } else if (!isOpen && dashboardModalWasOpen) {
       dashboardModalWasOpen = false;
-      if (dashboardModalReturnFocus instanceof HTMLElement && dashboardModalReturnFocus.isConnected) {
+      if (
+        dashboardModalReturnFocus instanceof HTMLElement &&
+        dashboardModalReturnFocus.isConnected
+      ) {
         dashboardModalReturnFocus.focus();
       }
       dashboardModalReturnFocus = null;
     }
-  }).observe(dashboardModalRoot, { attributes: true, childList: true, subtree: true });
+  }).observe(dashboardModalRoot, {
+    attributes: true,
+    childList: true,
+    subtree: true,
+  });
 }
 initNotificationSync();
 checkDevSessionLifecycle();
@@ -8407,8 +8851,12 @@ function executeLogout() {
   allWindows.forEach((win) => {
     try {
       authKeys.forEach((k) => {
-        try { win.sessionStorage?.removeItem(k); } catch (err) {}
-        try { win.localStorage?.removeItem(k); } catch (err) {}
+        try {
+          win.sessionStorage?.removeItem(k);
+        } catch (err) {}
+        try {
+          win.localStorage?.removeItem(k);
+        } catch (err) {}
       });
     } catch (err) {}
   });
@@ -8417,7 +8865,9 @@ function executeLogout() {
     const storage = getAppStorage();
     if (storage) {
       authKeys.forEach((k) => {
-        try { storage.removeItem(k); } catch (err) {}
+        try {
+          storage.removeItem(k);
+        } catch (err) {}
       });
     }
   } catch (err) {}
@@ -8496,9 +8946,15 @@ function getCurrentUser() {
 function isMainAdmin(user) {
   const u = user || getCurrentUser();
   if (!u) return false;
-  const uname = String(u.username || "").trim().toLowerCase();
-  const name = String(u.name || "").trim().toLowerCase();
-  const role = String(u.role || "").trim().toLowerCase();
+  const uname = String(u.username || "")
+    .trim()
+    .toLowerCase();
+  const name = String(u.name || "")
+    .trim()
+    .toLowerCase();
+  const role = String(u.role || "")
+    .trim()
+    .toLowerCase();
   if (
     role.includes("pimpinan") ||
     role.includes("approval") ||
@@ -8510,7 +8966,9 @@ function isMainAdmin(user) {
   }
   return (
     uname === "admin" ||
-    (!uname && name === "admin utama" && (role === "admin" || role === "administrator"))
+    (!uname &&
+      name === "admin utama" &&
+      (role === "admin" || role === "administrator"))
   );
 }
 window.isMainAdmin = isMainAdmin;
