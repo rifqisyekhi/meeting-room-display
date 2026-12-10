@@ -64,9 +64,8 @@ ID Booking: #MR-${idStr}
 ${baris.join("\n")}
 
 --------------------------------------
-*PILIHAN PERSETUJUAN:*
 Silakan *QUOTE (Balas)* pesan ini:
-👉 Ketik *1* untuk *MENYETUJUI (Approve)*
+👉 Ketik *1* untuk *MENYETUJUI*
 👉 Ketik *2* untuk *MENOLAK*`
   );
 }
