@@ -988,28 +988,40 @@
 
   .mp-topbar {
     padding: 10px 12px;
-    gap: 10px;
+    gap: 8px 10px;
+    align-items: center;
   }
 
   .mp-brand {
-    gap: 10px;
+    gap: 9px;
+    min-width: 0;
+    flex: 1 1 190px;
   }
 
   .mp-logo {
     width: 32px;
     height: 32px;
+    flex-shrink: 0;
+  }
+
+  .mp-brand-info {
+    min-width: 0;
   }
 
   .mp-brand-info h1 {
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 1.25;
   }
 
   .mp-brand-info p {
-    font-size: 10.5px;
+    font-size: 10px;
+    line-height: 1.3;
   }
 
   .mp-topbar-actions {
     gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .mp-qr-toggle-btn,
@@ -1101,42 +1113,99 @@
 }
 
 @media (max-width: 480px) {
+  .mp-card {
+    padding: 16px 14px;
+  }
+
+  .mp-card-title-row {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .mp-presensi-banner {
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+
   .mp-detil-table {
     display: block;
     width: 100%;
   }
 
-  .mp-detil-table tbody,
-  .mp-detil-table tr {
+  .mp-detil-table > tbody,
+  .mp-detil-table > tbody > tr {
     display: block;
     width: 100%;
   }
 
-  .mp-detil-table tr {
-    padding: 8px 0;
+  .mp-detil-table > tbody > tr {
+    padding: 9px 0;
     border-bottom: 1px solid #f1f5f9;
   }
 
-  .mp-detil-table td {
+  .mp-detil-table > tbody > tr:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .mp-detil-table > tbody > tr > td {
     display: block;
-    padding: 2px 0 !important;
+    padding: 0 !important;
     font-size: 12.5px;
   }
 
-  .mp-field-label {
+  .mp-detil-table > tbody > tr > td.mp-field-colon {
+    display: none !important;
+  }
+
+  .mp-detil-table > tbody > tr > td.mp-field-label {
     width: 100% !important;
     font-size: 10.5px !important;
     font-weight: 700 !important;
     color: #64748b !important;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
 
-  .mp-field-value {
+  .mp-detil-table > tbody > tr > td.mp-field-value {
     width: 100% !important;
     font-size: 13px !important;
     color: #123B5D !important;
+    word-break: break-word;
+  }
+
+  .mp-schedule-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mp-schedule-table {
+    display: table !important;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .mp-schedule-table th,
+  .mp-schedule-table td {
+    padding: 8px 10px !important;
+    font-size: 11.5px !important;
+    vertical-align: middle;
+  }
+
+  .mp-section-title {
+    font-size: 16px;
+  }
+
+  .mp-attendance-form {
+    padding: 14px 12px;
+    margin-bottom: 18px;
+  }
+
+  .mp-status-box {
+    padding: 10px 12px;
+    gap: 10px;
   }
 
   .mp-material-item {

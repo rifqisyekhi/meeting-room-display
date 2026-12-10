@@ -2,8 +2,9 @@ import { useLockScroll } from "../utils/scrollLock";
 import { logoutPenuh } from "../utils/sesi";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaBars, FaCalendarAlt, FaDoorOpen, FaEye, FaEyeSlash, FaHistory, FaLock, FaSignOutAlt, FaTimes, FaUser } from "react-icons/fa";
+import { FaBars, FaCalendarAlt, FaDoorOpen, FaEye, FaEyeSlash, FaHistory, FaLock, FaQrcode, FaSignOutAlt, FaTimes, FaUser } from "react-icons/fa";
 import { IoMdHome } from "react-icons/io";
+import MeetingDualQrModal from "../components/MeetingDualQrModal";
 import "./UserDashboardPage.css";
 
 const readUser = () => {
@@ -66,6 +67,7 @@ export default function UserDashboardPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [visiblePasswords, setVisiblePasswords] = useState({ current: false, next: false, confirm: false });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [notulenQrMeeting, setNotulenQrMeeting] = useState(null);
 
   useLockScroll(mobileSidebarOpen);
   const [passwordMessage, setPasswordMessage] = useState("");
@@ -390,6 +392,29 @@ export default function UserDashboardPage() {
                             <span>{meeting.start || meeting.startTime || "--:--"}{(meeting.end || meeting.endTime) ? `–${meeting.end || meeting.endTime}` : ""}</span>
                           </div>
                           <span className="user-upcoming-status">{meeting.status || "Disetujui"}</span>
+                          {meeting.id && (
+                            <button
+                              type="button"
+                              onClick={() => setNotulenQrMeeting(meeting)}
+                              title="Tampilkan QR Pass Presensi & Tools Notulen AI"
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5,
+                                padding: "6px 12px",
+                                borderRadius: 999,
+                                border: "1px solid #c3d9f3",
+                                background: "#edf4fe",
+                                color: "#0b3e77",
+                                fontSize: "12px",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <FaQrcode size={12} /> QR Rapat
+                            </button>
+                          )}
                         </article>
                       );
                     })}
@@ -406,6 +431,12 @@ export default function UserDashboardPage() {
           </section>
         )}
       </main>
+      {notulenQrMeeting && (
+        <MeetingDualQrModal
+          meeting={notulenQrMeeting}
+          onClose={() => setNotulenQrMeeting(null)}
+        />
+      )}
     </div>
   );
 }

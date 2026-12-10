@@ -1,6 +1,6 @@
 import { useLockScroll } from "../utils/scrollLock";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { showAppConfirm } from "../utils/appDialogs";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -35,6 +35,7 @@ import "./MeetingPassPage.css";
 
 export default function MeetingPassPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [meeting, setMeeting] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -245,10 +246,11 @@ export default function MeetingPassPage() {
     "Pemesan Ruangan";
   const userRole = (currentUser.role || "").trim().toLowerCase();
   const isAdmin =
-    userRole === "admin" || (currentUser.username || "").trim().toLowerCase() === "admin";
+    userRole.includes("admin") ||
+    (currentUser.username || "").trim().toLowerCase() === "admin";
   const isApproval =
-    userRole === "pimpinan" ||
-    userRole === "approval" ||
+    userRole.includes("pimpinan") ||
+    userRole.includes("approval") ||
     (currentUser.username || "").trim().toLowerCase().startsWith("approval");
 
   const signedInUsername = (currentUser.username || "").trim().toLowerCase();
@@ -811,10 +813,25 @@ export default function MeetingPassPage() {
               <FaQrcode />
               <span>Kode QR</span>
             </button>
-            <Link to="/" className="mp-back-btn" title="Menuju Display TV">
+            <button
+              type="button"
+              className="mp-back-btn"
+              onClick={() => {
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else if (isAuthenticated && (isAdmin || isApproval)) {
+                  navigate("/dashboard");
+                } else if (isAuthenticated) {
+                  navigate("/booking/history");
+                } else {
+                  navigate("/");
+                }
+              }}
+              title="Kembali ke halaman sebelumnya"
+            >
               <FaArrowLeft />
-              <span>Display TV</span>
-            </Link>
+              <span>Kembali</span>
+            </button>
           </div>
         </header>
 
@@ -1026,7 +1043,181 @@ export default function MeetingPassPage() {
         </section>
 
         {/* ============================================================== */}
-        {/* CARD 2: KONTROL RAPAT (SISTEM 1: BARCODE & QR PRESENSI MANDIRI) */}
+        {/* CARD 2: DAFTAR HADIR / PRESENSI (UNTUK SEMUA PESERTA RAPAT)    */}
+        {/* ============================================================== */}
+        <section className="mp-card mp-attendance-card">
+          <div className="mp-section-head">
+            <div className="mp-section-badge-group">
+              <span className="mp-role-tag peserta">
+                <FaUsers /> Untuk Semua Peserta
+              </span>
+              <h3 className="mp-section-title">
+                Daftar Hadir / Presensi Rapat
+              </h3>
+            </div>
+            <p className="mp-section-subtitle">
+              Seluruh peserta yang mengikuti rapat wajib mengisi formulir
+              presensi digital di bawah ini sebagai bukti kehadiran kegiatan.
+            </p>
+          </div>
+
+          {/* Form Input Presensi Peserta */}
+          <form
+            onSubmit={handleSubmitAttendance}
+            className="mp-attendance-form"
+          >
+            <div className="mp-form-header">
+              <FaUserCheck className="form-icon" />
+              <strong>Formulir Kehadiran Peserta</strong>
+            </div>
+
+            <div className="mp-form-grid">
+              <div className="mp-input-group">
+                <label>
+                  Nama Lengkap <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  className="mp-text-input"
+                  placeholder="Contoh: Siti Rahmawati, S.E."
+                  value={attName}
+                  onChange={(e) => setAttName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="mp-input-group">
+                <label>
+                  Unit Kerja / Instansi <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  className="mp-text-input"
+                  placeholder="Contoh: Biro Keuangan dan BMN"
+                  value={attDept}
+                  onChange={(e) => setAttDept(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="mp-input-group">
+                <label>NIP / Jabatan (Opsional)</label>
+                <input
+                  type="text"
+                  className="mp-text-input"
+                  placeholder="Contoh: 19890412... / Pengelola BMN"
+                  value={attNip}
+                  onChange={(e) => setAttNip(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="mp-form-submit-row">
+              <button
+                type="submit"
+                className="mp-submit-att-btn"
+                disabled={submittingAtt || isPending || isCompleted}
+                title={
+                  isPending
+                    ? "Presensi belum dibuka (Menunggu persetujuan pimpinan)"
+                    : isCompleted
+                      ? "Rapat telah selesai"
+                      : undefined
+                }
+              >
+                <FaCheck />
+                <span>
+                  {submittingAtt
+                    ? "Mencatat Kehadiran..."
+                    : isPending
+                      ? "Presensi Belum Dibuka"
+                      : isCompleted
+                        ? "Rapat Selesai"
+                        : "Kirim Presensi Kehadiran"}
+                </span>
+              </button>
+            </div>
+          </form>
+
+          {/* Tabel / Daftar Peserta yang Sudah Hadir */}
+          <div className="mp-attendance-list-section">
+            <div className="mp-att-header-row">
+              <h4 className="mp-att-list-title">Daftar Peserta Hadir</h4>
+              <span className="mp-att-counter-badge">
+                Total Hadir: {attendeesList.length} Orang
+              </span>
+            </div>
+
+            {attendeesList.length === 0 ? (
+              <div className="mp-att-empty-box">
+                <FaFileAlt size={28} className="empty-icon" />
+                <p>Belum ada peserta yang mengisi presensi.</p>
+                <small>
+                  Silakan isi formulir di atas untuk mencatatkan kehadiran Anda.
+                </small>
+              </div>
+            ) : (
+              <div className="mp-att-table-wrapper">
+                <table className="mp-att-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: "36px", textAlign: "center" }}>No</th>
+                      <th>Nama Peserta</th>
+                      <th>Unit Kerja / Instansi</th>
+                      <th>NIP / Jabatan</th>
+                      <th style={{ width: "100px", textAlign: "center" }}>
+                        Waktu Hadir
+                      </th>
+                      <th style={{ width: "80px", textAlign: "center" }}>
+                        Status
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attendeesList.map((att, idx) => {
+                      const timeStr = att.signedAt
+                        ? new Date(att.signedAt).toLocaleTimeString("id-ID", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "-";
+                      return (
+                        <tr key={att.id || idx}>
+                          <td style={{ textAlign: "center", color: "#64748b" }}>
+                            {idx + 1}
+                          </td>
+                          <td>
+                            <strong className="att-name">{att.name}</strong>
+                            {att.notes ? (
+                              <div className="att-notes">{att.notes}</div>
+                            ) : null}
+                          </td>
+                          <td className="att-dept">{att.dept || "-"}</td>
+                          <td className="att-nip">{att.nip || "-"}</td>
+                          <td
+                            style={{
+                              textAlign: "center",
+                              fontSize: "12px",
+                              color: "#475569",
+                            }}
+                          >
+                            {timeStr} WIB
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <span className="att-badge-done">✓ Hadir</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ============================================================== */}
+        {/* CARD 3: KONTROL RAPAT (SISTEM 1: BARCODE & QR PRESENSI MANDIRI) */}
         {/* ============================================================== */}
         <section className="mp-card mp-control-card">
           <div className="mp-section-head">
@@ -1284,9 +1475,9 @@ export default function MeetingPassPage() {
                       : isPending
                         ? "Menunggu Persetujuan"
                         : isCompleted
-                          ? "✓ Sesi Selesai"
+                          ? "Sesi Selesai"
                           : isRunning
-                            ? "✓ Telah Check-In"
+                            ? "Telah Check-In"
                             : "Check-In (Mulai Rapat)"}
                 </span>
               </button>
@@ -1320,180 +1511,6 @@ export default function MeetingPassPage() {
                 </span>
               </button>
             </div>
-          </div>
-        </section>
-
-        {/* ============================================================== */}
-        {/* CARD 3: DAFTAR HADIR / PRESENSI (UNTUK SEMUA PESERTA RAPAT)    */}
-        {/* ============================================================== */}
-        <section className="mp-card mp-attendance-card">
-          <div className="mp-section-head">
-            <div className="mp-section-badge-group">
-              <span className="mp-role-tag peserta">
-                <FaUsers /> Untuk Semua Peserta
-              </span>
-              <h3 className="mp-section-title">
-                Daftar Hadir / Presensi Rapat
-              </h3>
-            </div>
-            <p className="mp-section-subtitle">
-              Seluruh peserta yang mengikuti rapat wajib mengisi formulir
-              presensi digital di bawah ini sebagai bukti kehadiran kegiatan.
-            </p>
-          </div>
-
-          {/* Form Input Presensi Peserta */}
-          <form
-            onSubmit={handleSubmitAttendance}
-            className="mp-attendance-form"
-          >
-            <div className="mp-form-header">
-              <FaUserCheck className="form-icon" />
-              <strong>Formulir Kehadiran Peserta</strong>
-            </div>
-
-            <div className="mp-form-grid">
-              <div className="mp-input-group">
-                <label>
-                  Nama Lengkap <span className="req">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="mp-text-input"
-                  placeholder="Contoh: Siti Rahmawati, S.E."
-                  value={attName}
-                  onChange={(e) => setAttName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="mp-input-group">
-                <label>
-                  Unit Kerja / Instansi <span className="req">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="mp-text-input"
-                  placeholder="Contoh: Biro Keuangan dan BMN"
-                  value={attDept}
-                  onChange={(e) => setAttDept(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="mp-input-group">
-                <label>NIP / Jabatan (Opsional)</label>
-                <input
-                  type="text"
-                  className="mp-text-input"
-                  placeholder="Contoh: 19890412... / Pengelola BMN"
-                  value={attNip}
-                  onChange={(e) => setAttNip(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="mp-form-submit-row">
-              <button
-                type="submit"
-                className="mp-submit-att-btn"
-                disabled={submittingAtt || isPending || isCompleted}
-                title={
-                  isPending
-                    ? "Presensi belum dibuka (Menunggu persetujuan pimpinan)"
-                    : isCompleted
-                      ? "Rapat telah selesai"
-                      : undefined
-                }
-              >
-                <FaCheck />
-                <span>
-                  {submittingAtt
-                    ? "Mencatat Kehadiran..."
-                    : isPending
-                      ? "Presensi Belum Dibuka"
-                      : isCompleted
-                        ? "Rapat Selesai"
-                        : "Kirim Presensi Kehadiran"}
-                </span>
-              </button>
-            </div>
-          </form>
-
-          {/* Tabel / Daftar Peserta yang Sudah Hadir */}
-          <div className="mp-attendance-list-section">
-            <div className="mp-att-header-row">
-              <h4 className="mp-att-list-title">Daftar Peserta Hadir</h4>
-              <span className="mp-att-counter-badge">
-                Total Hadir: {attendeesList.length} Orang
-              </span>
-            </div>
-
-            {attendeesList.length === 0 ? (
-              <div className="mp-att-empty-box">
-                <FaFileAlt size={28} className="empty-icon" />
-                <p>Belum ada peserta yang mengisi presensi.</p>
-                <small>
-                  Silakan isi formulir di atas untuk mencatatkan kehadiran Anda.
-                </small>
-              </div>
-            ) : (
-              <div className="mp-att-table-wrapper">
-                <table className="mp-att-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: "36px", textAlign: "center" }}>No</th>
-                      <th>Nama Peserta</th>
-                      <th>Unit Kerja / Instansi</th>
-                      <th>NIP / Jabatan</th>
-                      <th style={{ width: "100px", textAlign: "center" }}>
-                        Waktu Hadir
-                      </th>
-                      <th style={{ width: "80px", textAlign: "center" }}>
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendeesList.map((att, idx) => {
-                      const timeStr = att.signedAt
-                        ? new Date(att.signedAt).toLocaleTimeString("id-ID", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : "-";
-                      return (
-                        <tr key={att.id || idx}>
-                          <td style={{ textAlign: "center", color: "#64748b" }}>
-                            {idx + 1}
-                          </td>
-                          <td>
-                            <strong className="att-name">{att.name}</strong>
-                            {att.notes ? (
-                              <div className="att-notes">{att.notes}</div>
-                            ) : null}
-                          </td>
-                          <td className="att-dept">{att.dept || "-"}</td>
-                          <td className="att-nip">{att.nip || "-"}</td>
-                          <td
-                            style={{
-                              textAlign: "center",
-                              fontSize: "12px",
-                              color: "#475569",
-                            }}
-                          >
-                            {timeStr} WIB
-                          </td>
-                          <td style={{ textAlign: "center" }}>
-                            <span className="att-badge-done">✓ Hadir</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </div>
         </section>
 

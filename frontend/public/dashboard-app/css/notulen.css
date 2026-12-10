@@ -1588,6 +1588,15 @@ select.nv-select-field {
   display: flex;
   align-items: center;
   gap: 10px;
+  /* Sejak ada tombol QR Notulen AI, barisnya berisi dua tombol. Di layar
+     sempit keduanya harus boleh turun, bukan menggencet judul rapat. */
+  flex-wrap: wrap;
+}
+
+.nv-btn-qr-notulen {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #5b21b6;
 }
 
 .nv-progress-meta {

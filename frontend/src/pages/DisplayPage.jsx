@@ -292,19 +292,36 @@ function RoomPanel({ room, todayEvents, upcomingEvents, now, merekam }) {
                 <Countdown end={current.selesai} now={now} />
               </div>
               {current.id && (
-                <div className="slot__qr-pass">
-                  <div className="slot__qr-pass-code">
-                    <QRCodeSVG
-                      value={`${typeof window !== 'undefined' ? window.location.origin : ''}/meeting/${current.id}`}
-                      size={58}
-                      level="M"
-                      bgColor="#ffffff"
-                      fgColor="#0f244f"
-                      marginSize={1}
-                    />
+                <div className="slot__qr-group">
+                  <div className="slot__qr-pass">
+                    <div className="slot__qr-pass-code">
+                      <QRCodeSVG
+                        value={`${typeof window !== 'undefined' ? window.location.origin : ''}/meeting/${current.id}`}
+                        size={54}
+                        level="M"
+                        bgColor="#ffffff"
+                        fgColor="#0f244f"
+                        marginSize={1}
+                      />
+                    </div>
+                    <div className="slot__qr-pass-label">
+                      <span>Presensi Mandiri</span>
+                    </div>
                   </div>
-                  <div className="slot__qr-pass-label">
-                    <span>Presensi Mandiri</span>
+                  <div className="slot__qr-pass">
+                    <div className="slot__qr-pass-code">
+                      <QRCodeSVG
+                        value={`${typeof window !== 'undefined' ? window.location.origin : ''}/meeting/${current.id}/notulen`}
+                        size={54}
+                        level="M"
+                        bgColor="#ffffff"
+                        fgColor="#123B5D"
+                        marginSize={1}
+                      />
+                    </div>
+                    <div className="slot__qr-pass-label">
+                      <span>Notulen AI</span>
+                    </div>
                   </div>
                 </div>
               )}

@@ -1,20 +1,28 @@
 const express = require("express");
 const router = express.Router();
 
-const { bacaSesi, wajibPeran } = require("../middleware/auth");
+const { bacaSesi, wajibLogin, wajibPeran } = require("../middleware/auth");
 const dashboardService = require("../services/dashboard.service");
 const notulen = require("../services/notulen.service");
 const perekam = require("../services/perekam.service");
 
-/* Seluruh fitur notulen otomatis khusus Admin (menu Manajemen Rapat).
-   Peran dibaca dari cookie sesi yang ditandatangani server. */
+/* Fitur Notulen AI dapat diakses oleh seluruh akun yang sudah login (via QR /
+   barcode rapat), namun tindakan sensitif seperti pengaturan model AI, mode
+   perekam ruangan, penyuntingan manual, klasifikasi, dan penghapusan tetap
+   dibatasi khusus peran Admin. */
 router.use(bacaSesi);
-router.use(wajibPeran("Admin"));
+router.use(wajibLogin);
+
+const khususAdmin = wajibPeran("Admin");
 
 notulen.mulaiPemantauJob();
 
+function apakahAdmin(req) {
+  return String(req.user?.r || "").toLowerCase() === "admin";
+}
+
 function namaPengguna(req) {
-  return req.user?.n || req.user?.u || "Admin";
+  return req.user?.n || req.user?.u || "Pengguna";
 }
 
 /* Bungkus rute async agar error berstatus (galat) dikirim apa adanya dan
@@ -58,25 +66,25 @@ router.get("/status-ai", rute(async (_req, res) => {
   res.json({ success: true, ai: await notulen.statusServiceAI() });
 }));
 
-// Pilihan model transkripsi (Whisper) & notulen (Ollama) untuk layar Proses.
-router.get("/models", rute(async (_req, res) => {
+// Pilihan model transkripsi (Whisper) & notulen (Ollama) khusus pengaturan Admin.
+router.get("/models", khususAdmin, rute(async (_req, res) => {
   res.json({ success: true, ...(await notulen.daftarModel()) });
 }));
 
-// ---- Perekam otomatis ruang rapat (pemasangan & pemantauan perangkat) ----
-router.get("/perekam", rute(async (_req, res) => {
+// ---- Perekam otomatis ruang rapat (pemasangan & pemantauan perangkat - khusus Admin) ----
+router.get("/perekam", khususAdmin, rute(async (_req, res) => {
   res.json({ success: true, ...(await perekam.daftarPerangkat()) });
 }));
 
-router.post("/perekam", rute(async (req, res) => {
+router.post("/perekam", khususAdmin, rute(async (req, res) => {
   res.status(201).json({ success: true, ...(await perekam.buatPerangkat(req.body || {}, namaPengguna(req))) });
 }));
 
-router.post("/perekam/:id/kode", rute(async (req, res) => {
+router.post("/perekam/:id/kode", khususAdmin, rute(async (req, res) => {
   res.json({ success: true, ...(await perekam.kodeUlang(req.params.id)) });
 }));
 
-router.delete("/perekam/:id", rute(async (req, res) => {
+router.delete("/perekam/:id", khususAdmin, rute(async (req, res) => {
   await perekam.cabutPerangkat(req.params.id);
   res.json({ success: true });
 }));
@@ -143,44 +151,54 @@ router.get("/meetings/:id/audio/:fileId", muatRapat, rute(async (req, res) => {
   });
 }));
 
-router.delete("/meetings/:id/audio/:fileId", muatRapat, rute(async (req, res) => {
+router.delete("/meetings/:id/audio/:fileId", khususAdmin, muatRapat, rute(async (req, res) => {
   await notulen.hapusFile(req.rapat.id, req.params.fileId);
   res.json({ success: true });
 }));
 
 // ---- Pemrosesan ----
 router.post("/meetings/:id/process", muatRapat, rute(async (req, res) => {
-  const minutes = await notulen.mulaiProses(req.rapat, req.ruangan, req.body || {}, namaPengguna(req));
+  if (!apakahAdmin(req)) {
+    const cur = await notulen.statusRingan(req.rapat.id);
+    if (cur?.minutesReviewed) {
+      return res.status(403).json({
+        success: false,
+        error: "Notulen rapat ini sudah ditinjau final dan tidak dapat diproses ulang oleh pengguna.",
+      });
+    }
+  }
+  const opsi = apakahAdmin(req) ? (req.body || {}) : {};
+  const minutes = await notulen.mulaiProses(req.rapat, req.ruangan, opsi, namaPengguna(req));
   res.json({ success: true, minutes });
 }));
 
-router.post("/meetings/:id/regenerate", muatRapat, rute(async (req, res) => {
+router.post("/meetings/:id/regenerate", khususAdmin, muatRapat, rute(async (req, res) => {
   const minutes = await notulen.buatUlangNotulen(req.rapat, req.ruangan, req.body || {}, namaPengguna(req));
   res.json({ success: true, minutes });
 }));
 
-router.post("/meetings/:id/cancel", muatRapat, rute(async (req, res) => {
+router.post("/meetings/:id/cancel", khususAdmin, muatRapat, rute(async (req, res) => {
   await notulen.batalkanProses(req.rapat.id);
   res.json({ success: true });
 }));
 
-// ---- Penyuntingan ----
-router.put("/meetings/:id/speakers", muatRapat, rute(async (req, res) => {
+// ---- Penyuntingan & Penghapusan (khusus Admin) ----
+router.put("/meetings/:id/speakers", khususAdmin, muatRapat, rute(async (req, res) => {
   const speakers = await notulen.simpanNamaPembicara(req.rapat.id, req.body?.speakers);
   res.json({ success: true, speakers });
 }));
 
-router.put("/meetings/:id/minutes", muatRapat, rute(async (req, res) => {
+router.put("/meetings/:id/minutes", khususAdmin, muatRapat, rute(async (req, res) => {
   const minutes = await notulen.simpanNotulen(req.rapat.id, req.body || {}, namaPengguna(req));
   res.json({ success: true, minutes });
 }));
 
-router.put("/meetings/:id/classification", muatRapat, rute(async (req, res) => {
+router.put("/meetings/:id/classification", khususAdmin, muatRapat, rute(async (req, res) => {
   const minutes = await notulen.aturKlasifikasi(req.rapat.id, req.body?.classification, namaPengguna(req));
   res.json({ success: true, minutes });
 }));
 
-router.delete("/meetings/:id/minutes", muatRapat, rute(async (req, res) => {
+router.delete("/meetings/:id/minutes", khususAdmin, muatRapat, rute(async (req, res) => {
   await notulen.hapusHasil(req.rapat.id);
   res.json({ success: true });
 }));

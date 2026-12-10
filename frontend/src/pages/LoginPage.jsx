@@ -172,7 +172,9 @@ export default function LoginPage() {
         uname.includes("approval") ||
         uname.includes("pimpinan");
 
-      if (isAdminOrPimpinan) {
+      const isQrReturn =
+        returnTo.startsWith("/meeting/") || returnTo.startsWith("/notulen/");
+      if (isAdminOrPimpinan && !isQrReturn) {
         navigate("/dashboard", { replace: true });
       } else {
         const dest =
@@ -357,8 +359,10 @@ export default function LoginPage() {
         localStorage.removeItem("booking_isAddingAccount");
         localStorage.removeItem("dashboard_isAddingAccount");
 
-        // Admin dan Approval/Pimpinan SELALU langsung ke Dashboard masing-masing!
-        navigate("/dashboard", { replace: true });
+        // Admin dan Approval/Pimpinan kembali ke halaman QR/Notulen jika berasal dari scan QR, selain itu ke Dashboard
+        const isQrReturn =
+          returnTo.startsWith("/meeting/") || returnTo.startsWith("/notulen/");
+        navigate(isQrReturn ? returnTo : "/dashboard", { replace: true });
       } else {
         // ----------------------------------------------------
         // SESI LOGIN KHUSUS USER BIASA (PENGGUNA / PEMOHON)
