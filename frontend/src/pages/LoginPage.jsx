@@ -3,6 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
 import logoKemnaker from "../assets/Logo Kemenaker White.png";
 
+/* Alamat Google Form peminjaman ruang rapat. Ditaruh di env supaya
+   formulirnya bisa diganti tanpa menyentuh kode — misalnya saat akun
+   login pegawai sudah dibuka dan form ini dipensiunkan. */
+const URL_FORM_BOOKING =
+  import.meta.env.VITE_BOOKING_FORM_URL || "https://forms.gle/FUHFLUE8YF7AtTk27";
+
 const MASTER_ENV_ACCOUNTS = [
   {
     username: (import.meta.env.VITE_ADMIN_USERNAME || "admin").trim().toLowerCase(),
@@ -438,6 +444,30 @@ export default function LoginPage() {
               ? "Masuk untuk memesan Ruang Rapat"
               : "Masuk untuk kelola Ruang Rapat"}
           </p>
+
+          {/* Sementara belum ada akun untuk pegawai, pemesanan ruang rapat
+              lewat Google Form. Formulirnya menulis ke Google Calendar yang
+              sama dengan yang dibaca aplikasi, lalu permohonannya tetap
+              menunggu persetujuan atasan lewat WhatsApp seperti biasa. */}
+          <div className="login-notice" role="status">
+            <span className="login-notice-icon" aria-hidden="true">📝</span>
+            <div className="login-notice-body">
+              <strong>Pemesanan ruang rapat sementara lewat Google Form.</strong>
+              <p>
+                Akun login untuk pegawai belum dibuka. Silakan ajukan peminjaman
+                ruang rapat melalui formulir berikut — permohonan tetap menunggu
+                persetujuan atasan sebelum masuk jadwal.
+              </p>
+              <a
+                className="login-notice-link"
+                href={URL_FORM_BOOKING}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Buka Form Peminjaman Ruang Rapat
+              </a>
+            </div>
+          </div>
 
           <form onSubmit={handleLogin} className="login-form">
             <div className="login-form-group">

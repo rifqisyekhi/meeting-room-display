@@ -17,6 +17,10 @@ const server = app.listen(PORT, async () => {
         // pemantaunya membaca tabel meeting_minutes; diam sendiri selama
         // NOTULEN_WHATSAPP_NUMBERS belum diisi.
         require("./services/notulen-wa.service").mulaiPemantau();
+        // Permohonan ruang rapat dari Google Form. Form menulis ke Google
+        // Calendar, pemantau ini yang menariknya masuk sistem dan meminta
+        // persetujuan atasan. Dimatikan dengan BOOKING_FORM_POLL=0.
+        require("./services/booking-form.service").mulaiPemantau();
     }
 });
 

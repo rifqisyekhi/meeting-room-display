@@ -97,6 +97,17 @@ async function sendNotificationToApprovers(meeting) {
     return { success: true, duplicate: true, message: "Notifikasi sudah dikirim sebelumnya" };
   }
 
+  return kirimKeAtasan(formatNotificationMessage(meeting), `rapat #${meeting.id}`);
+}
+
+/**
+ * Kirim teks apa adanya ke semua nomor atasan lewat Bot SisKA.
+ *
+ * Dipisah dari sendNotificationToApprovers karena ada kabar yang bukan
+ * permohonan dan tidak punya tombol 1/2 — misalnya permohonan Google Form
+ * yang bentrok jadwal dan perlu ditangani manual.
+ */
+async function kirimKeAtasan(messageText, label = "pesan") {
   const approverPhones = getApproverPhones();
   const sendUrl = process.env.BOT_SISKA_SEND_URL || "http://127.0.0.1:3000/send-message";
 
@@ -105,12 +116,11 @@ async function sendNotificationToApprovers(meeting) {
     return { success: false, error: "APPROVER_WHATSAPP_NUMBERS is not configured" };
   }
 
-  const messageText = formatNotificationMessage(meeting);
   const results = [];
 
   for (const phone of approverPhones) {
     try {
-      console.log(`📤 [WhatsApp Service] Mengirim notifikasi rapat #${meeting.id} ke WhatsApp ${phone}...`);
+      console.log(`📤 [WhatsApp Service] Mengirim ${label} ke WhatsApp ${phone}...`);
       const response = await fetch(sendUrl, {
         method: "POST",
         headers: {
@@ -277,6 +287,7 @@ module.exports = {
   getApproverPhones,
   formatNotificationMessage,
   sendNotificationToApprovers,
+  kirimKeAtasan,
   handleApproverReply,
 };
 
