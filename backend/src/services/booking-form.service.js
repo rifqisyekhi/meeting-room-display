@@ -131,6 +131,27 @@ async function pantauSekali() {
     }
 
     tandai(meeting.googleId);
+
+    /* Event dicabut dari kalender setelah permohonannya terdaftar.
+       Kalender hanya boleh berisi jadwal yang sudah disetujui — papan TV
+       dan kalender bersama membacanya sebagai jadwal yang pasti. Saat
+       atasan menyetujui, saveMeeting membuat eventnya kembali.
+
+       googleId di store ikut dikosongkan. Kalau dibiarkan, persetujuan
+       nanti akan mencoba menambal event yang sudah dihapus, dan Google
+       bisa menghidupkan kembali event yang dibatalkan alih-alih membuat
+       yang baru. */
+    if (await dashboardService.hapusEventKalender(meeting.googleId)) {
+      const store2 = dashboardService.readStore();
+      const tersimpanBaru = (store2.meetings || []).find(
+        (m) => String(m.id) === String(meeting.googleId)
+      );
+      if (tersimpanBaru) {
+        tersimpanBaru.googleId = null;
+        dashboardService.writeStore(store2);
+      }
+    }
+
     await whatsappService
       .sendNotificationToApprovers({
         ...meeting,
@@ -154,7 +175,7 @@ async function pantauSekali() {
 let timer = null;
 function mulaiPemantau() {
   if (timer || !aktif()) return;
-  const jeda = Math.max(Number(process.env.BOOKING_FORM_POLL_SECONDS) || 120, 30) * 1000;
+  const jeda = Math.max(Number(process.env.BOOKING_FORM_POLL_SECONDS) || 60, 30) * 1000;
   timer = setInterval(() => pantauSekali().catch(() => {}), jeda);
   if (timer.unref) timer.unref();
   console.log(`📝 [booking-form] pemantau Google Form aktif, tiap ${jeda / 1000} detik.`);

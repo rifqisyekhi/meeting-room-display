@@ -358,6 +358,28 @@ function getGoogleCalendarClient() {
   }
 }
 
+/* Hapus satu event dari kalender tanpa menyentuh store.
+   Dipakai jalur Google Form: permohonan yang masuk lewat form ditulis
+   ke kalender lebih dulu (satu-satunya cara backend internal bisa tahu
+   ada permohonan baru), lalu dicabut lagi begitu terdaftar di sistem,
+   supaya kalender hanya berisi jadwal yang sudah disetujui. */
+async function hapusEventKalender(eventId) {
+  if (!eventId) return false;
+  const gcal = getGoogleCalendarClient();
+  if (!gcal) return false;
+  try {
+    await gcal.calendar.events.delete({ calendarId: gcal.calendarId, eventId });
+    return true;
+  } catch (err) {
+    /* 404/410 berarti event-nya memang sudah tidak ada — hasil akhirnya
+       sama dengan berhasil, jadi tidak perlu diributkan. */
+    const kode = err?.response?.status;
+    if (kode === 404 || kode === 410) return true;
+    console.warn(`[Google Calendar] Gagal menghapus event ${eventId}: ${err.message}`);
+    return false;
+  }
+}
+
 function parseDescription(description = "") {
   const fields = {};
   description.split(/\r?\n/).forEach((line) => {
@@ -2636,6 +2658,7 @@ module.exports = {
   /* Dipakai pemantau booking Google Form: form menulis permohonan ke
      kalender, dan hanya dari sanalah backend bisa mengetahuinya. */
   getGoogleCalendarEvents,
+  hapusEventKalender,
   /* Dipakai perekam otomatis (notulen) agar jendela rekam memakai aturan
      status & zona waktu yang sama persis dengan papan dan dashboard. */
   normalizeMeetingLifecycle,

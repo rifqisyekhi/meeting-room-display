@@ -12,15 +12,24 @@ langsung. Google Calendar jadi titik temunya: Google menulis ke sana,
 backend membacanya dari dalam jaringan.
 
 ```
-Google Form  ──Apps Script──>  Google Calendar  ──pemantau──>  Backend
-                                                                  │
-                                      WhatsApp atasan  <──────────┘
-                                             │
-                                      balas 1 / 2
-                                             │
-                                             v
-                                   status ditulis balik ke kalender
+Google Form ──Apps Script──> Google Calendar ──pemantau──> Backend
+                                    ^                         │
+                                    │                 daftarkan permohonan,
+                        event dibuat setelah           lalu CABUT eventnya
+                        atasan menyetujui                     │
+                                    │                         v
+                                    └──────────────  WhatsApp atasan
+                                                        balas 1 / 2
 ```
+
+Kalender hanya berisi jadwal yang **sudah disetujui**. Event yang ditulis
+Apps Script dicabut lagi oleh pemantau begitu permohonannya terdaftar — ia
+cuma kurir, bukan tempat menyimpan. Jadi papan TV dan siapa pun yang melihat
+kalender tidak pernah memajang jadwal yang belum tentu jadi.
+
+Celahnya paling lama satu putaran pantau (bawaan 60 detik). Untuk menutupnya
+dari sisi papan, event berstatus menunggu juga disaring di `calendar.service`
+sebelum sampai ke layar.
 
 Persetujuan tetap berjalan seperti sebelumnya. Yang berubah hanya dari mana
 permohonan itu datang.

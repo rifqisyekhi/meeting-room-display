@@ -192,6 +192,18 @@ function toDashboardEvent(event, now, timeZone) {
   const end = event.end?.dateTime ? new Date(event.end.dateTime) : new Date(start.getTime() + 2 * 60 * 60 * 1000);
 
   const fields = parseDescription(event.description);
+
+  /* Permohonan yang belum disetujui tidak ditampilkan di papan. Jalur
+     Google Form menulis event ke kalender lebih dulu — itu satu-satunya
+     cara backend di jaringan internal bisa tahu ada permohonan baru —
+     sehingga tanpa penyaring ini layar di lobi memajang jadwal yang
+     belum tentu jadi.
+
+     Status kosong dianggap aktif, bukan menunggu: event yang ditulis
+     manual di Google Calendar tidak punya baris Status, dan menyaringnya
+     berarti menghilangkan jadwal yang sah dari papan. */
+  if (fields.status && !isMeetingActive(fields.status)) return null;
+
   const room = getRoomFromEvent(event, fields);
   const roomKey = getRoomKey(room);
   if (!roomKey) return null;
