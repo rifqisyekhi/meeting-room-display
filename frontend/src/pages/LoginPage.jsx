@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
 import logoKemnaker from "../assets/Logo Kemenaker White.png";
+import { hapusSesiBooking, isAdminOrPimpinanUser } from "../utils/sesi";
 
 const MASTER_ENV_ACCOUNTS = [
   {
@@ -156,17 +157,8 @@ export default function LoginPage() {
       localStorage.getItem("isAuthenticated") === "true";
 
     if (isAuth && activeUser) {
-      const role = (activeUser.role || "").toLowerCase();
-      const uname = (activeUser.username || "").toLowerCase();
-      const isAdminOrPimpinan =
-        role.includes("admin") ||
-        role.includes("pimpinan") ||
-        role.includes("approval") ||
-        uname === "admin" ||
-        uname.includes("approval") ||
-        uname.includes("pimpinan");
-
-      if (isAdminOrPimpinan) {
+      if (isAdminOrPimpinanUser(activeUser)) {
+        hapusSesiBooking();
         navigate("/dashboard", { replace: true });
       } else {
         const dest =
@@ -313,15 +305,7 @@ export default function LoginPage() {
         dept: authenticatedUser.dept || "",
       };
 
-      const userRole = (userData.role || "").toLowerCase();
-      const uname = (userData.username || "").toLowerCase();
-      const isAdminOrPimpinan =
-        userRole.includes("admin") ||
-        userRole.includes("pimpinan") ||
-        userRole.includes("approval") ||
-        uname === "admin" ||
-        uname.includes("approval") ||
-        uname.includes("pimpinan");
+      const isAdminOrPimpinan = isAdminOrPimpinanUser(userData);
 
       if (isAdminOrPimpinan) {
         // ----------------------------------------------------
@@ -338,17 +322,12 @@ export default function LoginPage() {
         localStorage.setItem("isAuthenticated", "true");
         localStorage.setItem("currentUser", JSON.stringify(userData));
 
-        // Sinkronkan juga sesi booking agar bila membuka portal booking, akun yang aktif tetap Admin/Pimpinan
-        sessionStorage.setItem("booking_isAuthenticated", "true");
-        sessionStorage.setItem("booking_currentUser", JSON.stringify(userData));
-        localStorage.setItem("booking_isAuthenticated", "true");
-        localStorage.setItem("booking_currentUser", JSON.stringify(userData));
+        // Pastikan Admin & Approval/Pimpinan TIDAK memiliki sesi portal booking (/booking)
+        hapusSesiBooking();
 
         sessionStorage.removeItem("isAddingAccount");
-        sessionStorage.removeItem("booking_isAddingAccount");
         sessionStorage.removeItem("dashboard_isAddingAccount");
         localStorage.removeItem("isAddingAccount");
-        localStorage.removeItem("booking_isAddingAccount");
         localStorage.removeItem("dashboard_isAddingAccount");
 
         // Admin dan Approval/Pimpinan SELALU langsung ke Dashboard masing-masing!

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import DisplayPage from "./pages/DisplayPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -7,8 +7,22 @@ import BookingPage from "./pages/BookingPage";
 import BookingHistoryPage from "./pages/BookingHistoryPage";
 import MeetingPassPage from "./pages/MeetingPassPage";
 import UserDashboardPage from "./pages/UserDashboardPage";
+import {
+  bacaPenggunaAktif,
+  hapusSesiBooking,
+  isAdminOrPimpinanUser,
+} from "./utils/sesi";
 
 const ProtectedRoute = ({ children }) => {
+  const location = useLocation();
+  const [, setAuthTick] = useState(0);
+
+  useEffect(() => {
+    const onStorageChange = () => setAuthTick((n) => n + 1);
+    window.addEventListener("storage", onStorageChange);
+    return () => window.removeEventListener("storage", onStorageChange);
+  }, []);
+
   const isBookingAuth =
     sessionStorage.getItem("booking_isAuthenticated") === "true" ||
     localStorage.getItem("booking_isAuthenticated") === "true";
@@ -19,9 +33,9 @@ const ProtectedRoute = ({ children }) => {
     localStorage.getItem("isAuthenticated") === "true";
 
   const isAuthenticated = isBookingAuth || isDashboardAuth;
-  const location = useLocation();
+  const currentUser = bacaPenggunaAktif();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !currentUser) {
     return (
       <Navigate
         to="/login?portal=booking"
@@ -31,20 +45,20 @@ const ProtectedRoute = ({ children }) => {
     );
   }
 
+  // Halaman booking (/booking dan /booking/history) hanya untuk User biasa
+  // yang login manual sebagai User. Admin dan Approval/Pimpinan dilarang mengaksesnya.
+  if (isAdminOrPimpinanUser(currentUser)) {
+    hapusSesiBooking();
+    return <Navigate to="/dashboard" replace />;
+  }
+
   try {
-    if (
-      !sessionStorage.getItem("booking_currentUser") &&
-      !localStorage.getItem("booking_currentUser")
-    ) {
-      const fallbackUser =
-        sessionStorage.getItem("dashboard_currentUser") ||
-        localStorage.getItem("dashboard_currentUser") ||
-        sessionStorage.getItem("currentUser") ||
-        localStorage.getItem("currentUser");
-      if (fallbackUser) {
-        sessionStorage.setItem("booking_currentUser", fallbackUser);
-        sessionStorage.setItem("booking_isAuthenticated", "true");
-      }
+    const serialized = JSON.stringify(currentUser);
+    if (!sessionStorage.getItem("booking_currentUser")) {
+      sessionStorage.setItem("booking_currentUser", serialized);
+    }
+    if (sessionStorage.getItem("booking_isAuthenticated") !== "true") {
+      sessionStorage.setItem("booking_isAuthenticated", "true");
     }
   } catch {
     // Storage may be unavailable in private or restricted browser contexts.
@@ -66,46 +80,11 @@ const DashboardRoute = ({ children }) => {
     sessionStorage.getItem("booking_isAuthenticated") === "true" ||
     localStorage.getItem("booking_isAuthenticated") === "true";
 
-  let currentUser = null;
-  try {
-    const stored =
-      sessionStorage.getItem("dashboard_currentUser") ||
-      localStorage.getItem("dashboard_currentUser") ||
-      sessionStorage.getItem("currentUser") ||
-      localStorage.getItem("currentUser") ||
-      sessionStorage.getItem("booking_currentUser") ||
-      localStorage.getItem("booking_currentUser");
-    if (stored) currentUser = JSON.parse(stored);
-  } catch {
-    // Continue routing from the available authentication state.
-  }
+  const currentUser = bacaPenggunaAktif();
+  const isAdminOrPimpinan = isAdminOrPimpinanUser(currentUser);
 
-  const role = (currentUser?.role || "").trim().toLowerCase();
-  const uname = (currentUser?.username || "").trim().toLowerCase();
-  const isRegularUserRole = !role || role === "user" || role === "staff" || role === "pegawai";
-  const isAdminOrPimpinan =
-    !isRegularUserRole ||
-    role.includes("admin") ||
-    role.includes("pimpinan") ||
-    role.includes("approval") ||
-    uname === "admin" ||
-    uname.includes("approval") ||
-    uname.includes("pimpinan");
-
-  // Jika user adalah User biasa dan sudah login (baik via booking atau dashboard),
-  // langsung tampilkan Dashboard User (UserDashboardPage) tanpa redirect ke login
-  if ((isBookingAuth || isDashboardAuth) && currentUser && !isAdminOrPimpinan) {
-    return <UserDashboardPage />;
-  }
-
-  // Jika user adalah Admin/Pimpinan yang login via booking dan membuka dashboard,
-  // izinkan akses langsung ke Dashboard Admin
-  if (isBookingAuth && currentUser && isAdminOrPimpinan) {
-    return children;
-  }
-
-  // Jika belum login sama sekali
-  if (!isDashboardAuth && !isBookingAuth) {
+  // Jika belum login sama sekali atau identitas pengguna tidak ditemukan
+  if ((!isDashboardAuth && !isBookingAuth) || !currentUser) {
     return (
       <Navigate
         to="/login?portal=dashboard"
@@ -115,9 +94,21 @@ const DashboardRoute = ({ children }) => {
     );
   }
 
-  // Fallback untuk regular user jika belum ter-render
-  if (currentUser && !isAdminOrPimpinan) {
+  // Jika user adalah User biasa, tampilkan Dashboard User (UserDashboardPage)
+  if (!isAdminOrPimpinan) {
     return <UserDashboardPage />;
+  }
+
+  // Admin / Pimpinan wajib punya sesi dashboard yang sah
+  if (!isDashboardAuth) {
+    hapusSesiBooking();
+    return (
+      <Navigate
+        to="/login?portal=dashboard"
+        state={{ from: location, fromPortal: "dashboard" }}
+        replace
+      />
+    );
   }
 
   return children;

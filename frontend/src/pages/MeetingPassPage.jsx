@@ -811,10 +811,12 @@ export default function MeetingPassPage() {
               <FaQrcode />
               <span>Kode QR</span>
             </button>
-            <Link to="/" className="mp-back-btn" title="Menuju Display TV">
-              <FaArrowLeft />
-              <span>Display TV</span>
-            </Link>
+            {(isAdmin || isApproval) && (
+              <Link to="/" className="mp-back-btn" title="Menuju Display TV">
+                <FaArrowLeft />
+                <span>Display TV</span>
+              </Link>
+            )}
           </div>
         </header>
 

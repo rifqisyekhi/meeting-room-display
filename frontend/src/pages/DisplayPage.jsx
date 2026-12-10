@@ -254,7 +254,7 @@ function RoomPanel({ room, todayEvents, upcomingEvents, now, merekam }) {
   const next = queue[0]
 
   return (
-    <article className={`room ${current ? 'is-busy' : 'is-free'}`}>
+    <article className={`room room--${room.key} ${current ? 'is-busy' : 'is-free'}`}>
       <div className="room__head">
         <div className="room__title">
           <h2>{room.name}</h2>
@@ -634,6 +634,26 @@ const DISPLAY_TYPOGRAPHY_CSS = `
   }
   .display .clock__time small {
     font-size: 0.98vw !important;
+  }
+  .display .room.room--ruangRapatBesar .timeline__fill.is-live,
+  .display .room.room--ruangRapatBesar .timeline__legend .is-live::before {
+    background: #FFD52E !important;
+  }
+  .display .room.room--ruangRapatBesar .timeline__fill.is-next,
+  .display .room.room--ruangRapatBesar .timeline__legend .is-next::before {
+    background: #9BC264 !important;
+  }
+  .display .room.room--ruangKonsultasi .timeline__fill.is-live,
+  .display .room.room--ruangKonsultasi .timeline__legend .is-live::before {
+    background: #FFCD5F !important;
+  }
+  .display .room.room--ruangKonsultasi .timeline__fill.is-next,
+  .display .room.room--ruangKonsultasi .timeline__legend .is-next::before {
+    background: #00BFA6 !important;
+  }
+  .display .room.room--ruangKonsultasi .timeline__fill.is-done,
+  .display .room.room--ruangKonsultasi .timeline__legend .is-done::before {
+    background: #3473A7 !important;
   }
   .display .room__head h2 {
     font-size: 2.02vw !important;

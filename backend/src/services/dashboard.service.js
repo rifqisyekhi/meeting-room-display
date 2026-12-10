@@ -1867,45 +1867,169 @@ async function saveRoom(room) {
   const store = readStore();
   if (!store.rooms) store.rooms = [];
 
-  if (room.id) {
-    const idx = store.rooms.findIndex((r) => String(r.id) === String(room.id));
-    if (idx !== -1) {
-      store.rooms[idx] = { ...store.rooms[idx], ...room };
-    } else {
-      store.rooms.push(room);
-    }
-  } else {
-    room.id = Date.now();
-    store.rooms.push(room);
-  }
+  const existingIdx = store.rooms.findIndex(
+    (r) =>
+      (room.id != null && String(r.id) === String(room.id)) ||
+      (room.originalName && String(r.name || "").toLowerCase() === String(room.originalName).toLowerCase())
+  );
+  const existingRoom = existingIdx !== -1 ? store.rooms[existingIdx] : null;
+  const normalizedImages = Array.isArray(room.images)
+    ? room.images
+    : room.img || room.image
+      ? [room.img || room.image]
+      : existingRoom?.images || [];
+  const primaryImg = room.image || room.img || normalizedImages[0] || existingRoom?.img || "";
+
+  const mergedRoom = {
+    ...(existingRoom || {}),
+    ...room,
+    name: String(room.name || "").trim(),
+    location: room.location || existingRoom?.location || "-",
+    capacity: Number(room.capacity) || existingRoom?.capacity || 10,
+    status: room.status || existingRoom?.status || "Tersedia",
+    facilities: Array.isArray(room.facilities) ? room.facilities : existingRoom?.facilities || [],
+    images: normalizedImages,
+    img: primaryImg,
+    image: primaryImg,
+  };
+  delete mergedRoom.originalName;
 
   if (getIsConnected()) {
-    await query(`
-      INSERT INTO rooms (name, location, capacity, status, category, description, facilities, images, updated_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-      ON CONFLICT (name) DO UPDATE SET
-        location = EXCLUDED.location,
-        capacity = EXCLUDED.capacity,
-        status = EXCLUDED.status,
-        category = EXCLUDED.category,
-        description = EXCLUDED.description,
-        facilities = EXCLUDED.facilities,
-        images = EXCLUDED.images,
-        updated_at = NOW();
-    `, [
-      room.name,
-      room.location || "-",
-      room.capacity || 10,
-      room.status || "Tersedia",
-      room.category || null,
-      room.desc || null,
-      JSON.stringify(room.facilities || []),
-      JSON.stringify(room.images || (room.img ? [room.img] : [])),
-    ]);
+    const numericId = /^\d+$/.test(String(mergedRoom.id ?? "")) ? Number(mergedRoom.id) : null;
+    let dbRow = null;
+
+    if (numericId !== null && numericId < 2147483647) {
+      const upd = await query(
+        `UPDATE rooms
+         SET name = $1,
+             location = $2,
+             capacity = $3,
+             status = $4,
+             category = $5,
+             description = $6,
+             img = $7,
+             facilities = $8,
+             images = $9,
+             updated_at = NOW()
+         WHERE id = $10
+         RETURNING *`,
+        [
+          mergedRoom.name,
+          mergedRoom.location,
+          mergedRoom.capacity,
+          mergedRoom.status,
+          mergedRoom.category || null,
+          mergedRoom.desc || null,
+          primaryImg || null,
+          JSON.stringify(mergedRoom.facilities),
+          JSON.stringify(mergedRoom.images),
+          numericId,
+        ]
+      );
+      if (upd.rows && upd.rows.length > 0) {
+        dbRow = upd.rows[0];
+      }
+    }
+
+    if (!dbRow && room.originalName && room.originalName !== mergedRoom.name) {
+      const updByName = await query(
+        `UPDATE rooms
+         SET name = $1,
+             location = $2,
+             capacity = $3,
+             status = $4,
+             category = $5,
+             description = $6,
+             img = $7,
+             facilities = $8,
+             images = $9,
+             updated_at = NOW()
+         WHERE name = $10
+         RETURNING *`,
+        [
+          mergedRoom.name,
+          mergedRoom.location,
+          mergedRoom.capacity,
+          mergedRoom.status,
+          mergedRoom.category || null,
+          mergedRoom.desc || null,
+          primaryImg || null,
+          JSON.stringify(mergedRoom.facilities),
+          JSON.stringify(mergedRoom.images),
+          room.originalName,
+        ]
+      );
+      if (updByName.rows && updByName.rows.length > 0) {
+        dbRow = updByName.rows[0];
+      }
+    }
+
+    if (!dbRow) {
+      const ins = await query(
+        `INSERT INTO rooms (name, location, capacity, status, category, description, img, facilities, images, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+         ON CONFLICT (name) DO UPDATE SET
+           location = EXCLUDED.location,
+           capacity = EXCLUDED.capacity,
+           status = EXCLUDED.status,
+           category = EXCLUDED.category,
+           description = EXCLUDED.description,
+           img = EXCLUDED.img,
+           facilities = EXCLUDED.facilities,
+           images = EXCLUDED.images,
+           updated_at = NOW()
+         RETURNING *`,
+        [
+          mergedRoom.name,
+          mergedRoom.location,
+          mergedRoom.capacity,
+          mergedRoom.status,
+          mergedRoom.category || null,
+          mergedRoom.desc || null,
+          primaryImg || null,
+          JSON.stringify(mergedRoom.facilities),
+          JSON.stringify(mergedRoom.images),
+        ]
+      );
+      if (ins.rows && ins.rows.length > 0) {
+        dbRow = ins.rows[0];
+      }
+    }
+
+    if (dbRow) {
+      mergedRoom.id = dbRow.id;
+      mergedRoom.name = dbRow.name;
+      mergedRoom.location = dbRow.location;
+      mergedRoom.capacity = dbRow.capacity;
+      mergedRoom.status = dbRow.status;
+      mergedRoom.category = dbRow.category;
+      mergedRoom.desc = dbRow.description;
+      mergedRoom.facilities = dbRow.facilities || [];
+      mergedRoom.images = dbRow.images || [];
+      mergedRoom.img = dbRow.img || mergedRoom.images[0] || "";
+      mergedRoom.image = mergedRoom.img;
+    }
+  } else if (!mergedRoom.id) {
+    mergedRoom.id = Date.now();
+  }
+
+  if (existingIdx !== -1) {
+    store.rooms[existingIdx] = mergedRoom;
+  } else {
+    const dupIdx = store.rooms.findIndex(
+      (r) =>
+        String(r.id) === String(mergedRoom.id) ||
+        String(r.name || "").toLowerCase() === mergedRoom.name.toLowerCase()
+    );
+    if (dupIdx !== -1) {
+      store.rooms[dupIdx] = mergedRoom;
+    } else {
+      store.rooms.push(mergedRoom);
+    }
   }
 
   writeStore(store);
-  return room;
+  return mergedRoom;
 }
 
 async function deleteRoom(id) {

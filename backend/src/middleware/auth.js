@@ -132,8 +132,14 @@ function wajibLogin(req, res, next) {
 /* Peran diambil dari token yang ditandatangani server, BUKAN dari req.body.
    Sebelum ini beberapa rute membaca `role` kiriman klien, sehingga siapa pun
    bisa mengaku admin hanya dengan menambah satu field di permintaan. */
+function normalisasiPeranAuth(role) {
+  const r = String(role || "").trim().toLowerCase();
+  if (r === "administrator" || r === "admin") return "admin";
+  return r;
+}
+
 function wajibPeran(...peran) {
-  const diizinkan = peran.map((p) => p.toLowerCase());
+  const diizinkan = peran.map((p) => normalisasiPeranAuth(p));
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
@@ -141,7 +147,7 @@ function wajibPeran(...peran) {
         error: "Sesi tidak ditemukan atau sudah berakhir. Silakan masuk kembali.",
       });
     }
-    if (!diizinkan.includes(String(req.user.r || "").toLowerCase())) {
+    if (!diizinkan.includes(normalisasiPeranAuth(req.user.r))) {
       return res.status(403).json({
         success: false,
         error: "Akun Anda tidak memiliki wewenang untuk tindakan ini.",

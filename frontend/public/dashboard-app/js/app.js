@@ -6976,6 +6976,10 @@ function openRoomModal(id = null) {
     }));
   }
 
+  const safeSaveId = isEdit
+    ? String(id).replace(/\\/g, "\\\\").replace(/'/g, "\\'")
+    : "";
+
   const modalBackdrop = document.getElementById("modal");
   modalBackdrop.innerHTML = `
     <div class="custom-room-modal" onclick="event.stopPropagation()">
@@ -7050,7 +7054,7 @@ function openRoomModal(id = null) {
 
       <div class="crm-actions">
         <button type="button" class="crm-btn-cancel" onclick="closeModal()">Batal</button>
-        <button type="button" class="crm-btn-save" onclick="saveRoom(${id || "null"})">Simpan Ruangan</button>
+        <button type="button" id="crmSaveRoomBtn" class="crm-btn-save" onclick="saveRoom(${isEdit ? `'${safeSaveId}'` : "null"})">Simpan Ruangan</button>
       </div>
     </div>
   `;
@@ -7090,13 +7094,15 @@ async function saveRoom(id) {
     alert("Nama ruangan tidak boleh kosong");
     return;
   }
+  const hasId = id !== null && id !== undefined && String(id).trim() !== "";
+  const existingRoom = hasId
+    ? state.rooms.find((x) => String(x.id) === String(id))
+    : null;
   const images =
     window._currentRoomImages && window._currentRoomImages.length > 0
       ? [...window._currentRoomImages]
-      : id
-        ? state.rooms.find((x) => String(x.id) === String(id))?.images || [
-            getRoomImage({ name }),
-          ]
+      : hasId
+        ? existingRoom?.images || [getRoomImage({ name })]
         : [getRoomImage({ name })];
   const primaryImage = images[0] || getRoomImage({ name });
 
@@ -7121,39 +7127,78 @@ async function saveRoom(id) {
     })
     .filter((f) => f.label);
 
+  const normalizedId = hasId
+    ? /^\d+$/.test(String(id))
+      ? Number(id)
+      : String(id)
+    : Date.now();
+
   const obj = {
-    id: id || Date.now(),
+    id: normalizedId,
+    originalName: existingRoom?.name || "",
     name: name,
     location: f("rLocation") || "Gedung A - Lantai 3",
     capacity: Number(f("rCapacity")) || 10,
     status: f("rStatus") || "Tersedia",
     facilities: facilitiesList,
     image: primaryImage,
+    img: primaryImage,
     images: images,
   };
+
+  const saveBtn = document.getElementById("crmSaveRoomBtn");
+  const prevLabel = saveBtn ? saveBtn.textContent : "Simpan Ruangan";
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Menyimpan...";
+  }
 
   try {
     const response = await fetch("/api/dashboard/rooms", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify(obj),
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Gagal menyimpan ruangan ke database.");
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error(
+          result.error || "Sesi login berakhir. Silakan keluar dan masuk kembali sebagai Admin.",
+        );
+      }
+      throw new Error(result.error || "Gagal menyimpan ruangan ke database.");
+    }
 
     const savedRoom = result.room || obj;
-    if (id) {
-      state.rooms = state.rooms.map((x) => (String(x.id) === String(id) ? { ...x, ...savedRoom } : x));
+    if (hasId) {
+      state.rooms = state.rooms.map((x) =>
+        String(x.id) === String(id) || String(x.id) === String(savedRoom.id)
+          ? { ...x, ...savedRoom }
+          : x,
+      );
     } else {
       state.rooms.push(savedRoom);
     }
-    getAppStorage().setItem("app_rooms", JSON.stringify(state.rooms));
-    localStorage.setItem("app_rooms", JSON.stringify(state.rooms));
+    try {
+      getAppStorage().setItem("app_rooms", JSON.stringify(state.rooms));
+    } catch (storageErr) {
+      console.warn("Gagal menyimpan cache app_rooms ke appStorage:", storageErr);
+    }
+    try {
+      localStorage.setItem("app_rooms", JSON.stringify(state.rooms));
+    } catch (storageErr) {
+      console.warn("Gagal menyimpan cache app_rooms ke localStorage:", storageErr);
+    }
     closeModal();
     render();
     toast("Data ruangan & fasilitas berhasil disimpan");
   } catch (err) {
     console.error("Gagal menyimpan ruangan ke backend:", err);
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = prevLabel;
+    }
     toast(err.message || "Gagal menyimpan data ruangan");
   }
 }
@@ -8453,6 +8498,9 @@ window.filterMeetingTable = filterMeetingTable;
 window.openMeetingQRModal = openMeetingQRModal;
 window.generateQrSvg = generateQrSvg;
 window.closeModal = closeModal;
+window.openRoomModal = openRoomModal;
+window.editRoom = editRoom;
+window.saveRoom = saveRoom;
 
 window.addEventListener("load", () => {
   const modalEl = document.getElementById("modal");

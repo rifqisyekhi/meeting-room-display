@@ -39,6 +39,65 @@ export function bersihkanPenyimpananSesi() {
   });
 }
 
+export const KUNCI_SESI_BOOKING = [
+  "booking_isAuthenticated",
+  "booking_currentUser",
+  "booking_savedAccounts",
+  "booking_isAddingAccount",
+];
+
+export function hapusSesiBooking() {
+  [sessionStorage, localStorage].forEach((penyimpanan) => {
+    KUNCI_SESI_BOOKING.forEach((kunci) => {
+      try {
+        penyimpanan.removeItem(kunci);
+      } catch {
+        // Penyimpanan bisa tidak tersedia di mode privat atau peramban terkunci.
+      }
+    });
+  });
+}
+
+export function bacaPenggunaAktif() {
+  const keys = [
+    "dashboard_currentUser",
+    "currentUser",
+    "booking_currentUser",
+  ];
+  const storages = [sessionStorage, localStorage];
+  for (const penyimpanan of storages) {
+    for (const kunci of keys) {
+      try {
+        const raw = penyimpanan.getItem(kunci);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && (parsed.username || parsed.name || parsed.role)) {
+          return parsed;
+        }
+      } catch {
+        // Abaikan entri storage yang tidak valid.
+      }
+    }
+  }
+  return null;
+}
+
+export function isAdminOrPimpinanUser(user) {
+  if (!user || typeof user !== "object") return false;
+  const role = String(user.role || "").trim().toLowerCase();
+  const uname = String(user.username || "").trim().toLowerCase();
+  const isRegularUserRole = !role || role === "user" || role === "staff" || role === "pegawai";
+  return (
+    !isRegularUserRole ||
+    role.includes("admin") ||
+    role.includes("pimpinan") ||
+    role.includes("approval") ||
+    uname === "admin" ||
+    uname.includes("approval") ||
+    uname.includes("pimpinan")
+  );
+}
+
 /* Akhiri sesi sepenuhnya: cookie server dulu, baru penyimpanan peramban.
 
    Server didahulukan dan ditunggu, supaya saat halaman berikutnya memanggil

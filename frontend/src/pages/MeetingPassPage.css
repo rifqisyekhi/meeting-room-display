@@ -1028,7 +1028,7 @@
     font-size: 18px;
   }
 
-  .mp-detil-table td {
+  .mp-detil-table > tbody > tr > td {
     padding: 8px 4px;
     font-size: 12.5px;
   }
@@ -1101,42 +1101,73 @@
 }
 
 @media (max-width: 480px) {
-  .mp-detil-table {
+  .mp-detil-table,
+  .mp-detil-table > tbody {
     display: block;
     width: 100%;
   }
 
-  .mp-detil-table tbody,
-  .mp-detil-table tr {
-    display: block;
+  .mp-detil-table > tbody > tr {
+    display: grid;
+    grid-template-columns: 112px 12px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 6px;
     width: 100%;
-  }
-
-  .mp-detil-table tr {
-    padding: 8px 0;
+    padding: 10px 0;
     border-bottom: 1px solid #f1f5f9;
   }
 
-  .mp-detil-table td {
-    display: block;
-    padding: 2px 0 !important;
-    font-size: 12.5px;
+  .mp-detil-table > tbody > tr:last-child {
+    border-bottom: none;
   }
 
-  .mp-field-label {
-    width: 100% !important;
-    font-size: 10.5px !important;
+  .mp-detil-table > tbody > tr > td {
+    display: block;
+    padding: 0 !important;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .mp-field-label,
+  .mp-field-label-top {
+    width: auto !important;
+    padding-top: 0 !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
     color: #64748b !important;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    margin-bottom: 2px;
+    letter-spacing: 0.3px;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .mp-field-colon,
+  .mp-field-colon-top {
+    width: auto !important;
+    padding-top: 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    text-align: center;
+    line-height: 1.45;
   }
 
   .mp-field-value {
     width: 100% !important;
-    font-size: 13px !important;
+    min-width: 0;
+    font-size: 12.5px !important;
     color: #123B5D !important;
+    line-height: 1.45;
+  }
+
+  .mp-schedule-table th,
+  .mp-schedule-table td {
+    padding: 7px 8px !important;
+    font-size: 11.5px !important;
+  }
+
+  .mp-schedule-table td.nowrap {
+    white-space: normal;
   }
 
   .mp-material-item {
