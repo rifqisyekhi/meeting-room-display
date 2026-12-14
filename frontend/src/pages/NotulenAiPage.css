@@ -187,3 +187,31 @@
     padding: 3.5px 9px !important;
   }
 }
+
+/* Keterangan saat isi notulen disembunyikan dari tamu (rapat non-BIASA). */
+.nv-akses-terbatas {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.nv-akses-terbatas strong {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .nv-akses-terbatas {
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+}

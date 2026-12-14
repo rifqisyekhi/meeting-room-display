@@ -14,6 +14,42 @@ router.use(bacaSesi);
 
 const khususAdmin = wajibPeran("Admin");
 
+/* Halaman Notulen AI kini terbuka tanpa login supaya peserta rapat bisa
+   langsung memakainya setelah memindai QR di ruangan. Yang ikut terbuka
+   bukan cuma halamannya, tapi seluruh rute baca di bawah ini — jadi isi
+   rapat harus disaring klasifikasi, bukan sekadar mengandalkan rute yang
+   sulit ditebak.
+
+   Kolom classification default-nya RAHASIA (lihat db.js), dan hanya admin
+   yang bisa menandainya BIASA. Aturannya: tamu boleh melihat identitas
+   rapat dan mengunggah audio, tapi transkrip, notulen, dan berkas audio
+   hanya terbuka untuk rapat BIASA. Admin yang login tidak terkena saringan.
+
+   Mengunggah tetap bebas karena menambah tidak membocorkan apa pun, dan
+   itulah inti fiturnya: peserta merekam, admin yang menilai hasilnya. */
+function tamuTerbatas(req) {
+  return !req.user;
+}
+
+async function isiBolehDibaca(req) {
+  if (!tamuTerbatas(req)) return true;
+  const ringkas = await notulen.statusRingan(req.rapat.id);
+  return (ringkas?.classification || "RAHASIA") === "BIASA";
+}
+
+const PESAN_TERTUTUP =
+  "Rapat ini berklasifikasi Penting/Rahasia, jadi isinya tidak dibuka untuk umum. "
+  + "Masuk sebagai Admin bila Anda berhak membukanya.";
+
+async function wajibBiasaUntukTamu(req, res, next) {
+  try {
+    if (await isiBolehDibaca(req)) return next();
+    res.status(403).json({ success: false, error: PESAN_TERTUTUP });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
 notulen.mulaiPemantauJob();
 
 function apakahAdmin(req) {
@@ -90,6 +126,21 @@ router.delete("/perekam/:id", khususAdmin, rute(async (req, res) => {
 
 router.get("/meetings/:id", muatRapat, rute(async (req, res) => {
   const data = await notulen.ringkasan(req.rapat.id);
+
+  /* Tamu pada rapat non-BIASA tetap mendapat identitas rapat supaya halaman
+     bisa tampil dan tombol unggah tetap berguna; yang dicabut hanya isinya. */
+  if (!(await isiBolehDibaca(req)) && data.minutes) {
+    /* Dikosongkan, bukan dihapus: halaman membaca medan ini apa adanya,
+       dan bentuk yang hilang membuatnya pecah alih-alih tampil kosong. */
+    data.minutes.transcript = [];
+    data.minutes.speakers = {};
+    data.minutes.minutesMarkdown = "";
+    data.minutes.hasTranscript = false;
+    data.minutes.hasMinutes = false;
+    data.minutes.isiDisembunyikan = true;
+    data.minutes.alasanDisembunyikan = PESAN_TERTUTUP;
+  }
+
   res.json({
     success: true,
     meeting: {
@@ -140,7 +191,7 @@ router.post("/meetings/:id/audio", muatRapat, rute(async (req, res) => {
   res.status(201).json({ success: true, file });
 }));
 
-router.get("/meetings/:id/audio/:fileId", muatRapat, rute(async (req, res) => {
+router.get("/meetings/:id/audio/:fileId", muatRapat, wajibBiasaUntukTamu, rute(async (req, res) => {
   const { abs, file } = await notulen.pathFileUntukDiputar(req.rapat.id, req.params.fileId);
   if (file.mime_type) res.type(file.mime_type);
   res.sendFile(abs, { dotfiles: "deny" }, (err) => {
@@ -202,7 +253,7 @@ router.delete("/meetings/:id/minutes", khususAdmin, muatRapat, rute(async (req, 
   res.json({ success: true });
 }));
 
-router.get("/meetings/:id/minutes.md", muatRapat, rute(async (req, res) => {
+router.get("/meetings/:id/minutes.md", muatRapat, wajibBiasaUntukTamu, rute(async (req, res) => {
   const md = await notulen.ambilMarkdown(req.rapat.id);
   const nama = `Notulen - ${req.rapat.title || "Rapat"} - ${req.rapat.date || ""}`
     .replace(/[\\/:*?"<>|]+/g, " ").trim();

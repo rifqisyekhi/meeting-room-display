@@ -1123,6 +1123,20 @@ export default function NotulenAiPage() {
           </div>
         </div>
 
+        {/* Rapat non-BIASA yang dibuka tanpa login: isinya memang tidak
+            dikirim server. Tanpa keterangan ini halaman terlihat seperti
+            rapat yang belum pernah diproses, dan orang akan mengunggah
+            ulang audio yang sebenarnya sudah ada. */}
+        {mn.isiDisembunyikan && (
+          <div className="nv-akses-terbatas" role="status">
+            <strong>Isi notulen rapat ini tidak ditampilkan.</strong>
+            <span>
+              {mn.alasanDisembunyikan ||
+                "Rapat ini berklasifikasi Penting/Rahasia. Masuk sebagai Admin bila Anda berhak membukanya."}
+            </span>
+          </div>
+        )}
+
         {/* Meeting Header Card */}
         <div className="nv-header-card">
           <div className="nv-header-row-1">
