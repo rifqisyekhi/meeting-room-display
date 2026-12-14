@@ -201,23 +201,9 @@ export default function App() {
         <Route path="/meeting/:id" element={<MeetingPassPage />} />
         <Route path="/m/:id" element={<MeetingPassPage />} />
 
-        {/* Halaman Notulen AI yang dibuka lewat scan QR (wajib login) */}
-        <Route
-          path="/meeting/:id/notulen"
-          element={
-            <ProtectedRoute>
-              <NotulenAiPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/notulen/:id"
-          element={
-            <ProtectedRoute>
-              <NotulenAiPage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Halaman Notulen AI yang dibuka lewat scan QR (dapat diakses tanpa login) */}
+        <Route path="/meeting/:id/notulen" element={<NotulenAiPage />} />
+        <Route path="/notulen/:id" element={<NotulenAiPage />} />
 
         {/* Halaman Login */}
         <Route path="/login" element={<LoginPage />} />

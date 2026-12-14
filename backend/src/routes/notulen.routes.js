@@ -1,17 +1,16 @@
 const express = require("express");
 const router = express.Router();
 
-const { bacaSesi, wajibLogin, wajibPeran } = require("../middleware/auth");
+const { bacaSesi, wajibPeran } = require("../middleware/auth");
 const dashboardService = require("../services/dashboard.service");
 const notulen = require("../services/notulen.service");
 const perekam = require("../services/perekam.service");
 
-/* Fitur Notulen AI dapat diakses oleh seluruh akun yang sudah login (via QR /
-   barcode rapat), namun tindakan sensitif seperti pengaturan model AI, mode
-   perekam ruangan, penyuntingan manual, klasifikasi, dan penghapusan tetap
-   dibatasi khusus peran Admin. */
+/* Fitur Notulen AI (rekam/unggah audio, konversi default, lihat & unduh hasil)
+   dapat diakses langsung via scan QR / barcode rapat tanpa wajib login.
+   Tindakan sensitif seperti pengaturan model AI, mode perekam ruangan,
+   penyuntingan manual, klasifikasi, dan penghapusan tetap dikunci khusus Admin. */
 router.use(bacaSesi);
-router.use(wajibLogin);
 
 const khususAdmin = wajibPeran("Admin");
 
@@ -22,7 +21,7 @@ function apakahAdmin(req) {
 }
 
 function namaPengguna(req) {
-  return req.user?.n || req.user?.u || "Pengguna";
+  return req.user?.n || req.user?.u || "Peserta Rapat";
 }
 
 /* Bungkus rute async agar error berstatus (galat) dikirim apa adanya dan

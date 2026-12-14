@@ -50,7 +50,7 @@ export default function NotulenQrModal({ meeting, onClose }) {
       <h1>${esc(title)}</h1>
       <div class="meta">${esc(room)} &bull; ${esc(dateStr)} (${esc(start)} - ${esc(end)} WIB)</div>
       <div class="qr-box">${svgEl}</div>
-      <p class="hint"><strong>Scan QR Code ini</strong> menggunakan HP atau perangkat Anda (setelah login akun pegawai) untuk merekam / mengunggah audio rapat serta melihat &amp; mengunduh hasil Notulen AI.</p>
+      <p class="hint"><strong>Scan QR Code ini</strong> menggunakan HP atau perangkat Anda untuk langsung merekam / mengunggah audio rapat serta melihat &amp; mengunduh hasil Notulen AI.</p>
       <div class="url">${esc(notulenUrl)}</div>
       <script>setTimeout(function(){ window.print(); }, 250);</script>
       </body></html>`);
@@ -223,9 +223,8 @@ export default function NotulenQrModal({ meeting, onClose }) {
             <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
           </svg>
           <div style={{ fontSize: "11.5px", color: "#4c1d95", lineHeight: 1.45 }}>
-            <strong>Tools Notulen AI:</strong> Scan barcode ini dengan akun pegawai yang
-            sudah login untuk merekam/unggah suara rapat, melihat transkrip, &amp;
-            mengunduh hasil notulen.
+            <strong>Tools Notulen AI:</strong> Scan barcode ini untuk langsung
+            merekam/unggah suara rapat, melihat transkrip, &amp; mengunduh hasil notulen.
           </div>
         </div>
 

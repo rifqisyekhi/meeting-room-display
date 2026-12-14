@@ -71,7 +71,7 @@ export default function MeetingDualQrModal({ meeting, formattedDate, onClose }) 
         <div class="card">
           <div class="tag tag-notulen">QR KHUSUS NOTULEN AI</div>
           <h2>Tools Notulen AI</h2>
-          <p>Scan (wajib login akun pegawai) untuk rekam/unggah suara &amp; unduh Notulen AI.</p>
+          <p>Scan langsung untuk merekam/mengunggah suara &amp; unduh Notulen AI.</p>
           <div class="qr">${notulenSvg}</div>
           <div class="url">${esc(notulenUrl)}</div>
         </div>
@@ -234,10 +234,10 @@ export default function MeetingDualQrModal({ meeting, formattedDate, onClose }) 
           {/* RIGHT: QR Tools Notulen AI */}
           <div className="mdqm-card mdqm-card--notulen">
             <div className="mdqm-card-head">
-              <span className="mdqm-pill mdqm-pill--notulen">Khusus Akun Login</span>
+              <span className="mdqm-pill mdqm-pill--notulen">Notulen Otomatis AI</span>
               <h3 className="mdqm-card-title">QR Notulen AI</h3>
               <p className="mdqm-card-desc">
-                Scan untuk merekam/mengunggah audio rapat, lihat transkrip, &amp; unduh Notulen AI.
+                Scan langsung untuk merekam/mengunggah audio rapat, lihat transkrip, &amp; unduh Notulen AI.
               </p>
             </div>
 
