@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FaQrcode, FaUser } from "react-icons/fa";
 import { showAppConfirm } from "../utils/appDialogs";
 import NotulenQrModal from "../components/NotulenQrModal";
+import "./NotulenAiPage.css";
 
 const API = "/api/notulen";
 const TIMESLICE_MS = 30000;
@@ -445,7 +446,28 @@ export default function NotulenAiPage() {
     };
   }, [releaseRecorder]);
 
+  const canRecordLive =
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+    typeof MediaRecorder !== "undefined";
+
+  useEffect(() => {
+    document.documentElement.classList.remove("nv-open");
+    document.body.classList.remove("nv-open", "booking-fitscreen-active");
+    document.body.style.overflowY = "";
+    document.documentElement.style.overflowY = "";
+  }, []);
+
   const loadMics = async (force = false) => {
+    if (!canRecordLive || !navigator.mediaDevices?.enumerateDevices) {
+      if (force) {
+        showToast(
+          "Akses mikrofon langsung membutuhkan HTTPS. Gunakan fitur Unggah File Audio.",
+          "error",
+        );
+      }
+      return;
+    }
     if (mics.length > 0 && !force) return;
     try {
       let devices = await navigator.mediaDevices.enumerateDevices();
@@ -471,6 +493,13 @@ export default function NotulenAiPage() {
 
   const handleStartRecord = async () => {
     if (recRef.current) return;
+    if (!canRecordLive) {
+      showToast(
+        "Perekaman mikrofon langsung butuh koneksi HTTPS. Silakan rekam lewat HP lalu unggah di 'Unggah File Audio'.",
+        "error",
+      );
+      return;
+    }
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -904,6 +933,14 @@ export default function NotulenAiPage() {
       showToast('Tekan tombol "Selesai" rekaman terlebih dahulu sebelum keluar.', "error");
       return;
     }
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    if (!currentUser || (!currentUser.username && !currentUser.name)) {
+      navigate(`/meeting/${encodeURIComponent(id)}`);
+      return;
+    }
     const role = String(currentUser?.role || "").toLowerCase();
     const isAdminOrPimpinan =
       role.includes("admin") || role.includes("pimpinan") || role.includes("approval");
@@ -963,10 +1000,7 @@ export default function NotulenAiPage() {
 
   if (loading) {
     return (
-      <div
-        className="nv-root show"
-        style={{ position: "relative", minHeight: "100vh" }}
-      >
+      <div className="nv-root nv-standalone show">
         <div className="nv-loading">Memuat halaman Notulen AI...</div>
       </div>
     );
@@ -974,10 +1008,7 @@ export default function NotulenAiPage() {
 
   if (error || !data?.meeting) {
     return (
-      <div
-        className="nv-root show"
-        style={{ position: "relative", minHeight: "100vh" }}
-      >
+      <div className="nv-root nv-standalone show">
         <div className="nv-shell">
           <div className="nv-topbar">
             <div className="nv-topbar-left">
@@ -1035,10 +1066,7 @@ export default function NotulenAiPage() {
   const activeStepIdx = progressSteps.findIndex(([k]) => k === mn.stage);
 
   return (
-    <div
-      className="nv-root show"
-      style={{ position: "relative", minHeight: "100vh" }}
-    >
+    <div className="nv-root nv-standalone show">
       <div className="nv-shell">
         {/* Topbar */}
         <div className="nv-topbar">
@@ -1189,13 +1217,11 @@ export default function NotulenAiPage() {
             <div className="nv-klas-row">
               <b>Klasifikasi rapat:</b>
               <span
-                className="nv-pill-badge"
+                className="nv-klas-badge"
                 style={{
                   background: biasa ? "#eff6ff" : "#dcfce7",
                   color: biasa ? "#1d4ed8" : "#15803d",
                   border: `1px solid ${biasa ? "#bfdbfe" : "#86efac"}`,
-                  padding: "3px 11px",
-                  fontSize: "11.5px",
                 }}
               >
                 {biasa ? "Biasa" : "Rahasia / Penting"}
@@ -1337,6 +1363,13 @@ export default function NotulenAiPage() {
                   ■
                 </button>
               </div>
+              {!canRecordLive && (
+                <div className="nv-mic-http-note">
+                  Perekaman mikrofon langsung memerlukan koneksi <b>HTTPS</b>. Anda tetap
+                  bisa merekam suara di HP lalu mengunggahnya lewat kolom{" "}
+                  <b>Unggah File Audio</b>.
+                </div>
+              )}
             </div>
 
             {/* File Upload */}

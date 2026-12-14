@@ -6530,7 +6530,7 @@ function openNotulenQRModal(id, fallbackMeeting = null) {
       <h1>${esc(m.title)}</h1>
       <div class="meta">${esc(m.room || "")} &bull; ${formatDate(m.date)} (${esc(m.start || "")} - ${esc(m.end || "")} WIB)</div>
       <div class="qr-box">${qrSvgHtml}</div>
-      <p class="hint"><strong>Scan QR Code ini</strong> menggunakan perangkat Anda (wajib login akun pegawai) untuk merekam/mengunggah audio rapat serta melihat &amp; mengunduh hasil Notulen AI.</p>
+      <p class="hint"><strong>Scan QR Code ini</strong> menggunakan perangkat Anda untuk langsung merekam/mengunggah audio rapat serta melihat &amp; mengunduh hasil Notulen AI.</p>
       <div class="url">${esc(notulenUrl)}</div>
       <script>setTimeout(function(){ window.print(); }, 250);<\/script>
       </body></html>`);
@@ -6556,7 +6556,7 @@ function openNotulenQRModal(id, fallbackMeeting = null) {
       <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-align:left;display:flex;align-items:flex-start;gap:8px;">
         ${sparkleSvg}
         <div style="font-size:11px;color:#4c1d95;line-height:1.4;">
-          <strong style="font-weight:700;">Tools Notulen AI:</strong> Scan barcode khusus ini (wajib login akun pegawai) untuk merekam/unggah suara rapat, melihat transkrip, &amp; mengunduh notulen.
+          <strong style="font-weight:700;">Tools Notulen AI:</strong> Scan barcode khusus ini untuk langsung merekam/unggah suara rapat, melihat transkrip, &amp; mengunduh notulen.
         </div>
       </div>
 
