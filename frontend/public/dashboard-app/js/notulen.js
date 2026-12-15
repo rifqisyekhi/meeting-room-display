@@ -733,6 +733,7 @@
 
           <div class="nv-audio-grid">
             <!-- Left Box: Mic Recorder -->
+            ${nvMicTersedia() ? `
             <div class="nv-mic-card">
               <div class="nv-mic-left-block">
                 <div class="nv-mic-icon-bubble">${SVGS.mic}</div>
@@ -764,6 +765,17 @@
                 </button>
               </div>
             </div>
+            ` : `
+            <div class="nv-mic-card nv-mic-card-mati">
+              <div class="nv-mic-left-block">
+                <div class="nv-mic-icon-bubble">${SVGS.mic}</div>
+                <div class="nv-mic-details">
+                  <div class="nv-mic-mati-judul">Rekam langsung tidak tersedia</div>
+                  <div class="nv-mic-mati-teks">${e(NV_PESAN_BUTUH_HTTPS)}</div>
+                </div>
+              </div>
+            </div>
+            `}
 
             <!-- Right Box: Upload File Audio -->
             <div class="nv-upload-card">

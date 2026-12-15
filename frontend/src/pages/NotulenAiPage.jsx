@@ -1307,6 +1307,8 @@ export default function NotulenAiPage() {
                       )}
                     </span>
                   </div>
+                  {canRecordLive && (
+                    <>
                   <div className="nv-mic-select-line">
                     <select
                       className="nv-mic-dropdown"
@@ -1347,8 +1349,13 @@ export default function NotulenAiPage() {
                       }}
                     />
                   </div>
+                    </>
+                  )}
                 </div>
               </div>
+              {/* Tanpa HTTPS tombol-tombol ini tidak akan pernah bekerja;
+                  menampilkannya hanya membuat orang menekannya lalu bingung. */}
+              {canRecordLive && (
               <div className="nv-mic-buttons">
                 <button
                   type="button"
@@ -1377,6 +1384,7 @@ export default function NotulenAiPage() {
                   ■
                 </button>
               </div>
+              )}
               {!canRecordLive && (
                 <div className="nv-mic-http-note">
                   Perekaman mikrofon langsung memerlukan koneksi <b>HTTPS</b>. Anda tetap

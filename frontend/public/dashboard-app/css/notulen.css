@@ -2627,3 +2627,29 @@ select.nv-select-field {
     min-height: 38px;
   }
 }
+
+/* Kartu pengganti perekam saat halaman bukan secure context (HTTP biasa):
+   browser menutup akses mikrofon, jadi tombol rekam tidak ditampilkan sama
+   sekali supaya tidak ada yang menekannya lalu bingung. */
+.nv-mic-card-mati {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.nv-mic-card-mati .nv-mic-icon-bubble {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.nv-mic-mati-judul {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #78350f;
+  margin-bottom: 3px;
+}
+
+.nv-mic-mati-teks {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #92400e;
+}
