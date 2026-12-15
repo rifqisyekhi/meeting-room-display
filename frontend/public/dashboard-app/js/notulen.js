@@ -1687,9 +1687,32 @@
 
   /* ---------- Browser Microphone Recording ---------- */
 
+  /* navigator.mediaDevices hanya ada di secure context (HTTPS atau localhost).
+     Dashboard diakses lewat http://192.168.221.44:8003, jadi di sana objeknya
+     tidak ada sama sekali dan pemanggilan langsung melempar "Cannot read
+     properties of undefined". Pesan itu menyesatkan: yang salah bukan
+     mikrofonnya, melainkan sambungan yang belum HTTPS. */
+  function nvMicTersedia() {
+    return Boolean(
+      typeof navigator !== "undefined" &&
+        navigator.mediaDevices &&
+        navigator.mediaDevices.getUserMedia &&
+        typeof MediaRecorder !== "undefined",
+    );
+  }
+
+  const NV_PESAN_BUTUH_HTTPS =
+    "Perekaman mikrofon langsung hanya bisa lewat HTTPS. Halaman ini dibuka "
+    + "lewat HTTP biasa, jadi browser menutup akses mikrofon. Rekam memakai "
+    + "aplikasi perekam di HP, lalu pakai tombol Unggah File Audio.";
+
   async function nvMuatMic(paksa = false) {
     const sel = document.getElementById("nvMic");
     if (!sel || (sel.options.length > 1 && !paksa)) return;
+    if (!nvMicTersedia()) {
+      if (paksa) gagal(NV_PESAN_BUTUH_HTTPS, "Mikrofon tidak bisa dipakai");
+      return;
+    }
     try {
       let devices = await navigator.mediaDevices.enumerateDevices();
       if (paksa && devices.filter((d) => d.kind === "audioinput").every((d) => !d.label)) {
@@ -1723,6 +1746,10 @@
 
   async function nvRekamMulai() {
     if (nv.rec) return;
+    if (!nvMicTersedia()) {
+      gagal(NV_PESAN_BUTUH_HTTPS, "Mikrofon tidak bisa dipakai");
+      return;
+    }
     const deviceId = document.getElementById("nvMic")?.value || "";
     let stream;
     try {
