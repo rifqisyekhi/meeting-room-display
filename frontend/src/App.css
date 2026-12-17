@@ -686,6 +686,46 @@
   height: auto;
 }
 
+/* Penukar form lama/baru. Diukur dengan vw seperti elemen lain di layar TV
+   supaya ikut skala layar, dan dibuat kalem agar tidak menyaingi QR yang
+   justru harus menarik perhatian. */
+.booking__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: .5vw;
+  margin-top: .8vh;
+  margin-left: .6vw;
+  padding: .6vh .8vw;
+  border: .08vw solid rgba(255, 255, 255, .28);
+  border-radius: .4vw;
+  background: rgba(255, 255, 255, .08);
+  color: inherit;
+  font-family: inherit;
+  font-size: .78vw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.booking__mode:hover {
+  background: rgba(255, 255, 255, .16);
+}
+
+.booking__mode-aktif {
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.booking__mode-tukar {
+  padding: .35vh .5vw;
+  border-radius: .3vw;
+  background: rgba(255, 255, 255, .18);
+  font-size: .68vw;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  opacity: .85;
+}
+
 .booking a {
   display: inline-block;
   margin-top: 1vh;

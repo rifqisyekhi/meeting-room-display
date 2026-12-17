@@ -12,7 +12,35 @@ import '../App.css'
 
 dayjs.locale('id')
 
-const BOOKING_URL = 'https://s.id/RokeuBmn'
+/* Dua form peminjaman hidup berdampingan selama masa peralihan: yang lama
+   menulis ke kalender milik akun atasan, yang baru ke kalender akun Tata
+   Usaha yang dibaca pemasangan ini. Layar TV dipakai bergantian untuk
+   keduanya, jadi QR-nya bisa ditukar langsung dari layar tanpa menyentuh
+   kode atau me-restart apa pun. */
+const MODE_FORM = {
+  baru: {
+    label: 'Form Baru',
+    keterangan: 'Tata Usaha',
+    url: 'https://forms.gle/FUHFLUE8YF7AtTk27',
+    teks: 'forms.gle/FUHFLUE8YF7AtTk27',
+  },
+  lama: {
+    label: 'Form Lama',
+    keterangan: 'Akun atasan',
+    url: 'https://s.id/RokeuBmn',
+    teks: 's.id/RokeuBmn',
+  },
+}
+
+const KUNCI_MODE_FORM = 'display_mode_form'
+
+function bacaModeForm() {
+  try {
+    const tersimpan = localStorage.getItem(KUNCI_MODE_FORM)
+    if (tersimpan && MODE_FORM[tersimpan]) return tersimpan
+  } catch (e) { /* localStorage diblokir: pakai bawaan */ }
+  return 'baru'
+}
 const EMPTY_DATA = { ruangRapatBesar: [], ruangKonsultasi: [] }
 const EMPTY_YEAR_SUMMARY = { year: dayjs().year(), totalMeeting: 0, totalDurationMinutes: 0, utilization: 0 }
 const EMPTY_PRAYER = { kota: '', sumberLabel: '', jadwal: [] }
@@ -411,6 +439,18 @@ function DisplayPage() {
   const [lastSync, setLastSync] = useState(null)
   const [failures, setFailures] = useState(0)
   const [rekamRuang, setRekamRuang] = useState({})
+  const [modeForm, setModeForm] = useState(bacaModeForm)
+  const formAktif = MODE_FORM[modeForm] || MODE_FORM.baru
+
+  /* Disimpan supaya TV yang menyala terus tetap pada mode yang dipilih
+     setelah halaman dimuat ulang sendiri. */
+  const gantiModeForm = () => {
+    const berikutnya = modeForm === 'baru' ? 'lama' : 'baru'
+    setModeForm(berikutnya)
+    try {
+      localStorage.setItem(KUNCI_MODE_FORM, berikutnya)
+    } catch (e) { /* localStorage diblokir: mode tetap berlaku sampai muat ulang */ }
+  }
 
   /* Ruangan yang sedang direkam perekam otomatis. Gagal = anggap tidak ada,
      papan tetap berjalan seperti biasa. */
@@ -854,11 +894,20 @@ const DISPLAY_TYPOGRAPHY_CSS = `
 
         <div className="booking">
           <div className="booking__qr">
-            <QRCodeSVG value={BOOKING_URL} size={256} level="M" marginSize={2} bgColor="#f0eaee" fgColor="#0f244f" />
+            <QRCodeSVG value={formAktif.url} size={256} level="M" marginSize={2} bgColor="#f0eaee" fgColor="#0f244f" />
           </div>
           <div>
             <p className="eyebrow"><ScanIcon className="icon" />Pindai untuk booking</p>
-            <a href={BOOKING_URL} target="_blank" rel="noreferrer">s.id/RokeuBmn</a>
+            <a href={formAktif.url} target="_blank" rel="noreferrer">{formAktif.teks}</a>
+            <button
+              type="button"
+              className="booking__mode"
+              onClick={gantiModeForm}
+              title={`Sedang memakai ${formAktif.label} (${formAktif.keterangan}). Klik untuk menukar.`}
+            >
+              <span className="booking__mode-aktif">{formAktif.label}</span>
+              <span className="booking__mode-tukar">Tukar</span>
+            </button>
           </div>
         </div>
 
