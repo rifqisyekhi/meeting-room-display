@@ -686,6 +686,24 @@
   height: auto;
 }
 
+/* Penanda bahwa layar sedang menampilkan jadwal sistem lama. Dibuat
+   mencolok dengan sengaja: dua jadwal terlihat sama persis, dan tertukar
+   berarti ruangan dikira bebas padahal sudah dipesan. */
+.brand__mode-lama {
+  align-self: center;
+  margin-left: 1vw;
+  padding: .5vh .8vw;
+  border: .08vw solid #f59e0b;
+  border-radius: .35vw;
+  background: rgba(245, 158, 11, .18);
+  color: #fbbf24;
+  font-size: .8vw;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* Penukar form lama/baru. Diukur dengan vw seperti elemen lain di layar TV
    supaya ikut skala layar, dan dibuat kalem agar tidak menyaingi QR yang
    justru harus menarik perhatian. */

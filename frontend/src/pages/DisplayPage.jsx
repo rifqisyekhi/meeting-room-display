@@ -23,12 +23,14 @@ const MODE_FORM = {
     keterangan: 'Tata Usaha',
     url: 'https://forms.gle/FUHFLUE8YF7AtTk27',
     teks: 'forms.gle/FUHFLUE8YF7AtTk27',
+    sumber: 'baru',
   },
   lama: {
     label: 'Form Lama',
     keterangan: 'Akun atasan',
     url: 'https://s.id/RokeuBmn',
     teks: 's.id/RokeuBmn',
+    sumber: 'lama',
   },
 }
 
@@ -440,7 +442,26 @@ function DisplayPage() {
   const [failures, setFailures] = useState(0)
   const [rekamRuang, setRekamRuang] = useState({})
   const [modeForm, setModeForm] = useState(bacaModeForm)
+  const [lamaTersedia, setLamaTersedia] = useState(false)
   const formAktif = MODE_FORM[modeForm] || MODE_FORM.baru
+  const modeLama = formAktif.sumber === 'lama'
+
+  /* Tombol penukar hanya muncul kalau backend memang punya kalender lama.
+     Tanpa ini tombolnya tetap bisa ditekan dan hasilnya layar kosong, yang
+     akan dibaca orang sebagai "ruangan bebas". */
+  useEffect(() => {
+    let batal = false
+    axios.get('/api/events/sumber')
+      .then((res) => { if (!batal) setLamaTersedia(Boolean(res?.data?.lamaTersedia)) })
+      .catch(() => {})
+    return () => { batal = true }
+  }, [])
+
+  /* Kalau kalender lama dicabut dari .env sementara layar masih tersimpan di
+     mode lama, kembalikan ke mode baru supaya TV tidak menggantung kosong. */
+  useEffect(() => {
+    if (modeForm === 'lama' && !lamaTersedia) setModeForm('baru')
+  }, [modeForm, lamaTersedia])
 
   /* Disimpan supaya TV yang menyala terus tetap pada mode yang dipilih
      setelah halaman dimuat ulang sendiri. */
@@ -476,35 +497,44 @@ function DisplayPage() {
       let uData = { ...EMPTY_DATA }
       let fetchedDashboardMeetings = []
 
+      /* Mode lama membaca kalender form lama. Lihat ?sumber= di
+         backend/src/routes/calendar.routes.js. */
+      const q = modeLama ? '?sumber=lama' : ''
+
       // 1. Fetch jadwal hari ini & mendatang dari backend
       try {
-        const res = await axios.get('/api/events/today')
+        const res = await axios.get(`/api/events/today${q}`)
         if (res?.data) tData = { ...EMPTY_DATA, ...res.data }
       } catch (e) {}
 
       try {
-        const res = await axios.get('/api/events/upcoming')
+        const res = await axios.get(`/api/events/upcoming${q}`)
         if (res?.data) uData = { ...EMPTY_DATA, ...res.data }
       } catch (e) {}
 
       try {
-        const res = await axios.get('/api/events/summary/year')
+        const res = await axios.get(`/api/events/summary/year${q}`)
         if (res?.data) setYearSummary(res.data)
       } catch (e) {}
 
-      // 2. Fetch rapat dari endpoint dashboard untuk sinkronisasi menyeluruh
-      try {
-        const res = await axios.get('/api/dashboard/meetings')
-        if (Array.isArray(res?.data)) {
-          fetchedDashboardMeetings = res.data
-        }
-      } catch (e) {
+      /* 2. Rapat dari endpoint dashboard hanya melengkapi metadata rapat milik
+         pemasangan ini. Dalam mode lama metadata itu tinggal di pemasangan
+         lama, jadi menggabungkannya di sini justru mencampur jadwal dua
+         sistem di satu layar. */
+      if (!modeLama) {
         try {
-          const res = await axios.get('/api/dashboard/data')
-          if (Array.isArray(res?.data?.meetings)) {
-            fetchedDashboardMeetings = res.data.meetings
+          const res = await axios.get('/api/dashboard/meetings')
+          if (Array.isArray(res?.data)) {
+            fetchedDashboardMeetings = res.data
           }
-        } catch (e2) {}
+        } catch (e) {
+          try {
+            const res = await axios.get('/api/dashboard/data')
+            if (Array.isArray(res?.data?.meetings)) {
+              fetchedDashboardMeetings = res.data.meetings
+            }
+          } catch (e2) {}
+        }
       }
 
       // 3. Gabungkan rapat lokal dari localStorage dan dashboard database
@@ -627,7 +657,7 @@ function DisplayPage() {
       window.clearInterval(id)
       syncEvents.forEach((ev) => window.removeEventListener(ev, handleSync))
     }
-  }, [])
+  }, [modeLama])
 
   /* Deliberately separate from the schedule poll: a prayer-times outage must
      not make the board report the meeting schedule as stale, and the times
@@ -853,6 +883,12 @@ const DISPLAY_TYPOGRAPHY_CSS = `
             <strong>Kementerian Ketenagakerjaan</strong>
             <span>Biro Keuangan dan BMN · Kalender Ruang Rapat</span>
           </div>
+          {/* Mode lama harus terbaca dari jauh. Jadwal dua sistem terlihat
+              sama persis di layar, dan menyangka yang satu sebagai yang lain
+              berarti ruangan dikira bebas padahal sudah dipesan. */}
+          {modeLama && (
+            <span className="brand__mode-lama">Jadwal Form Lama</span>
+          )}
         </div>
         <div className="clock">
           <span className="clock__date"><CalendarIcon className="icon" />{now.format('dddd, D MMMM YYYY')}</span>
@@ -899,15 +935,17 @@ const DISPLAY_TYPOGRAPHY_CSS = `
           <div>
             <p className="eyebrow"><ScanIcon className="icon" />Pindai untuk booking</p>
             <a href={formAktif.url} target="_blank" rel="noreferrer">{formAktif.teks}</a>
-            <button
-              type="button"
-              className="booking__mode"
-              onClick={gantiModeForm}
-              title={`Sedang memakai ${formAktif.label} (${formAktif.keterangan}). Klik untuk menukar.`}
-            >
-              <span className="booking__mode-aktif">{formAktif.label}</span>
-              <span className="booking__mode-tukar">Tukar</span>
-            </button>
+            {(lamaTersedia || modeLama) && (
+              <button
+                type="button"
+                className="booking__mode"
+                onClick={gantiModeForm}
+                title={`Layar sedang menampilkan jadwal ${formAktif.label} (${formAktif.keterangan}). Klik untuk menukar jadwal dan QR.`}
+              >
+                <span className="booking__mode-aktif">{formAktif.label}</span>
+                <span className="booking__mode-tukar">Tukar</span>
+              </button>
+            )}
           </div>
         </div>
 
