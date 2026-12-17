@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaCalendarAlt, FaDoorOpen, FaEye, FaEyeSlash, FaHistory, FaLock, FaQrcode, FaSignOutAlt, FaTimes, FaUser } from "react-icons/fa";
 import { IoMdHome } from "react-icons/io";
 import MeetingDualQrModal from "../components/MeetingDualQrModal";
+import { ADA_QR_RAPAT } from "../fitur";
 import "./UserDashboardPage.css";
 
 const readUser = () => {
@@ -392,7 +393,7 @@ export default function UserDashboardPage() {
                             <span>{meeting.start || meeting.startTime || "--:--"}{(meeting.end || meeting.endTime) ? `–${meeting.end || meeting.endTime}` : ""}</span>
                           </div>
                           <span className="user-upcoming-status">{meeting.status || "Disetujui"}</span>
-                          {meeting.id && (
+                          {meeting.id && ADA_QR_RAPAT && (
                             <button
                               type="button"
                               onClick={() => setNotulenQrMeeting(meeting)}
@@ -431,7 +432,7 @@ export default function UserDashboardPage() {
           </section>
         )}
       </main>
-      {notulenQrMeeting && (
+      {notulenQrMeeting && ADA_QR_RAPAT && (
         <MeetingDualQrModal
           meeting={notulenQrMeeting}
           onClose={() => setNotulenQrMeeting(null)}

@@ -4,6 +4,7 @@ import { FaCalendarAlt, FaChevronDown, FaChevronLeft, FaChevronRight, FaClock, F
 import { useNavigate } from "react-router-dom";
 import BookingAccountBar from "../components/BookingAccountBar";
 import MeetingDualQrModal from "../components/MeetingDualQrModal";
+import { ADA_QR_RAPAT } from "../fitur";
 import imgRuangRapatBesar from "../assets/Ruang Rapat Besar.jpeg";
 import imgRuangKonsultasi from "../assets/Ruang Konsultasi.jpeg";
 import "./BookingHistoryPage.css";
@@ -1126,7 +1127,7 @@ export default function BookingHistoryPage() {
                 </div>
                 <div className="booking-history-row-actions">
                   <span className={`booking-history-status ${key}`}>{statusText}</span>
-                  {canShowQr && (
+                  {canShowQr && ADA_QR_RAPAT && (
                     <button type="button" className="booking-history-qr-button"
                       title="Buka QR Pass Presensi & Tools Notulen AI"
                       onClick={() => setQrModalMeeting(meeting)}>
@@ -1373,7 +1374,7 @@ export default function BookingHistoryPage() {
         </div>
       )}
 
-      {qrModalMeeting && (
+      {qrModalMeeting && ADA_QR_RAPAT && (
         <MeetingDualQrModal
           meeting={qrModalMeeting}
           formattedDate={formatDate(qrModalMeeting.date, {

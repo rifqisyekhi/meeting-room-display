@@ -2384,7 +2384,7 @@ window.toggleActionDropdown = function (event, meetingId) {
     </button>
   `;
 
-  if (typeof openNotulen === "function") {
+  if (typeof openNotulen === "function" && window.FITUR?.notulenAi) {
     itemsHTML += `
       <button type="button" class="tbl-action-menu-item" onclick="closeActionDropdown(); openNotulen('${safeMeetingId}')" title="Rekam / unggah audio rapat dan buat notulen otomatis">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -5613,10 +5613,10 @@ function viewMeeting(id) {
   const isRejected = statusLower === "ditolak" || statusLower === "rejected";
 
   let actionBtns = `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;" onclick="exportNotulensiPDF('${m.id}')">${ICONS.export} <span>Notulensi</span></button>`;
-  if (typeof openNotulen === "function") {
+  if (typeof openNotulen === "function" && window.FITUR?.notulenAi) {
     actionBtns += `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;border-color:#3473A7;color:#123B5D;font-weight:600;" onclick="closeModal(); openNotulen('${m.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:2px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Notulen AI</span></button>`;
   }
-  if (!isPending && !isRejected && !isCanceled) {
+  if (!isPending && !isRejected && !isCanceled && window.FITUR?.notulenAi) {
     actionBtns += `<button class="btn btn-light" style="display:inline-flex;align-items:center;gap:6px;border-color:#ddd6fe;background:#f5f3ff;color:#5b21b6;font-weight:600;" onclick="openNotulenQRModal('${m.id}')" title="Tampilkan QR Barcode khusus Notulen AI untuk di-scan User"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg><span>QR Notulen AI</span></button>`;
   }
   const viewAttCount = Array.isArray(m.attendees) ? m.attendees.length : 0;

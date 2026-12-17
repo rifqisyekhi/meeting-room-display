@@ -705,9 +705,11 @@
               ${htmlHeaderStatusBadge(mn.status, mn.minutesError)}
             </div>
             <div class="nv-header-actions">
+              ${window.FITUR?.notulenAi ? `
               <button type="button" class="nv-btn-outline-perekam nv-btn-qr-notulen" onclick="nvBukaQrNotulen()" title="Tampilkan QR Notulen AI untuk di-scan peserta">
                 ${SVGS.qr} QR Notulen AI
               </button>
+              ` : ""}
               <button type="button" class="nv-btn-outline-perekam" onclick="nvBukaPerekam()">
                 ${SVGS.mic} Mode Perekam Ruangan
               </button>

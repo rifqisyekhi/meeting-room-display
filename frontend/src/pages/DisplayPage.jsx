@@ -8,6 +8,7 @@ import { IoLogoWhatsapp } from "react-icons/io"
 import { FiSettings } from 'react-icons/fi'
 import kemnakerLogo from '../assets/kemnaker-logo.png'
 import { bersihkanPenyimpananSesi } from '../utils/sesi'
+import { FITUR, ADA_QR_RAPAT } from '../fitur'
 import '../App.css'
 
 dayjs.locale('id')
@@ -321,8 +322,9 @@ function RoomPanel({ room, todayEvents, upcomingEvents, now, merekam }) {
                 <span className="eyebrow">Sisa waktu</span>
                 <Countdown end={current.selesai} now={now} />
               </div>
-              {current.id && (
+              {current.id && ADA_QR_RAPAT && (
                 <div className="slot__qr-group">
+                  {FITUR.qrPresensiMandiri && (
                   <div className="slot__qr-pass">
                     <div className="slot__qr-pass-code">
                       <QRCodeSVG
@@ -338,6 +340,8 @@ function RoomPanel({ room, todayEvents, upcomingEvents, now, merekam }) {
                       <span>Presensi Mandiri</span>
                     </div>
                   </div>
+                  )}
+                  {FITUR.notulenAi && (
                   <div className="slot__qr-pass">
                     <div className="slot__qr-pass-code">
                       <QRCodeSVG
@@ -353,6 +357,7 @@ function RoomPanel({ room, todayEvents, upcomingEvents, now, merekam }) {
                       <span>Notulen AI</span>
                     </div>
                   </div>
+                  )}
                 </div>
               )}
             </div>
